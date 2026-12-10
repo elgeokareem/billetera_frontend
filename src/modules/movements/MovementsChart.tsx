@@ -13,10 +13,12 @@ import { loadPref, savePref } from "../shared/prefs";
 import { INK_ON_ACCENT } from "../shared/theme";
 import type { TotalsQuery } from "./api";
 import {
-  barRange,
+  activeZoom,
+  barClick,
   CHART_NO_CATEGORY_KEY,
   CHART_OTHER_KEY,
   CHART_TOTAL_KEY,
+  type ChartDates,
   type ChartMode,
   chartPeriod,
   chartRange,
@@ -24,6 +26,7 @@ import {
   type ChartSummary,
   chartSummary,
   chartTotalsQuery,
+  type ChartZoom,
 } from "./chart";
 import { useMovementTotals } from "./hooks";
 import type { BarSeriesView } from "./MovementsBarChart";
@@ -46,8 +49,8 @@ const CHART_BODY_ID = "movements-chart";
 interface MovementsChartProps {
   search: MovementsSearch;
   now: Date;
-  /** Turns a picked bar into the date filter of the page. */
-  onRange: (range: { from: string; to: string }) => void;
+  /** Applies the dates of a picked bar, or the dates a zoom goes back to. A missing end removes that side of the filter. */
+  onRange: (dates: ChartDates) => void;
 }
 
 /**
@@ -55,6 +58,9 @@ interface MovementsChartProps {
  * the list, and picks a bar to narrow the dates to it. A chart-type toggle draws the same range as a pie of the direction's
  * categories, which is read-only. Hide chart saves the choice, and while hidden no totals request is made. With no date filter
  * the chart covers the last 12 months and says so; the list below keeps its own range.
+ *
+ * A pick zooms the chart one level. Picking a bar that already fills the view, or the header's Back control, restores the
+ * dates from before the pick; a change to the dates from anywhere else ends the zoom, so Back can't restore stale dates.
  */
 export function MovementsChart({ search, now, onRange }: MovementsChartProps) {
   const { t } = useTranslation();
@@ -62,6 +68,9 @@ export function MovementsChart({ search, now, onRange }: MovementsChartProps) {
   const [mode, setMode] = useState<ChartMode>("total");
   // The chart type is a viewer's temporary choice, like the mode: not saved, so a reload starts on the bars.
   const [chartType, setChartType] = useState<ChartType>("bars");
+  // The one-level zoom of a bar pick. It lives here, not in the URL, so a reload starts on no zoom.
+  const [zoom, setZoom] = useState<ChartZoom | null>(null);
+  const currentZoom = activeZoom(zoom, search);
   const [shown, setShown] = useState(
     () => loadPref(CHART_STORAGE_KEY, CHART_STORAGE_VALUES, "shown") === "shown",
   );
@@ -183,10 +192,20 @@ export function MovementsChart({ search, now, onRange }: MovementsChartProps) {
 
   const pick = useCallback(
     (periodStart: string) => {
-      onRange(barRange(periodStart, period, { from: search.from, to: search.to }));
+      const result = barClick(periodStart, period, { from: search.from, to: search.to }, zoom);
+      setZoom(result.zoom);
+      onRange(result.dates);
     },
-    [onRange, period, search.from, search.to],
+    [onRange, period, search.from, search.to, zoom],
   );
+
+  // The Back control's action: the dates the zoom replaced, which may be no date filter at all.
+  function restore() {
+    if (currentZoom !== null) {
+      setZoom(null);
+      onRange(currentZoom.previous);
+    }
+  }
 
   // The choice is saved as it changes, so a reload shows the chart as the viewer left it.
   function toggleShown() {
@@ -294,15 +313,22 @@ export function MovementsChart({ search, now, onRange }: MovementsChartProps) {
               }}
             />
           </Group>
-          <Button
-            variant="subtle"
-            mih={44}
-            aria-expanded={shown}
-            aria-controls={CHART_BODY_ID}
-            onClick={toggleShown}
-          >
-            {shown ? t("movements.chart.hide") : t("movements.chart.show")}
-          </Button>
+          <Group gap="xs">
+            {currentZoom !== null && (
+              <Button variant="subtle" mih={44} onClick={restore}>
+                {t("movements.chart.back")}
+              </Button>
+            )}
+            <Button
+              variant="subtle"
+              mih={44}
+              aria-expanded={shown}
+              aria-controls={CHART_BODY_ID}
+              onClick={toggleShown}
+            >
+              {shown ? t("movements.chart.hide") : t("movements.chart.show")}
+            </Button>
+          </Group>
         </Group>
         <Collapse expanded={shown} transitionDuration={motion} transitionTimingFunction="ease">
           <Stack gap="md" id={CHART_BODY_ID}>

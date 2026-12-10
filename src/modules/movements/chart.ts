@@ -15,6 +15,18 @@ export type ChartMode = "total" | "category";
 /** The direction a chart follows: money in, or money out. */
 export type ChartDirection = "in" | "out";
 
+/** The two ends of a date filter, as the search holds them. A missing end means that side is open. */
+export interface ChartDates {
+  from?: string;
+  to?: string;
+}
+
+/** A bar-click zoom: the dates the click applied, and the dates it replaced, which Back restores. */
+export interface ChartZoom {
+  applied: ChartDates;
+  previous: ChartDates;
+}
+
 /** The series key of Total mode. It can't collide with a category, since those are numeric text. */
 export const CHART_TOTAL_KEY = "total";
 /** The series key of the categories after the largest ones, which share one bar segment. */
@@ -216,6 +228,17 @@ export function chartRows(
   };
 }
 
+/**
+ * The series of one period in the tooltip's order: that period's amount, largest first, compared as the exact decimal
+ * strings. A tie keeps the given order (the sort is stable), and a missing value counts as zero.
+ */
+export function seriesByValue<T extends { key: string }>(
+  series: readonly T[],
+  values: Readonly<Record<string, string>>,
+): T[] {
+  return [...series].sort((a, b) => compare(values[b.key] ?? "0", values[a.key] ?? "0"));
+}
+
 export interface ChartSummary {
   out: string | null;
   in: string | null;
@@ -241,6 +264,21 @@ export function chartSummary(totals: Pick<MovementTotals, "assets">): ChartSumma
       in: incoming.reduce((count, row) => count + row.unpriced_count, 0),
     },
   };
+}
+
+/** Whether two ranges cover the same instants. A missing end matches only a missing end. */
+export function sameDates(a: ChartDates, b: ChartDates): boolean {
+  const sameEnd = (left: string | undefined, right: string | undefined) =>
+    left === undefined || right === undefined ? left === right : Date.parse(left) === Date.parse(right);
+  return sameEnd(a.from, b.from) && sameEnd(a.to, b.to);
+}
+
+/** The zoom that still matches the current dates, or null when the dates changed elsewhere. */
+export function activeZoom(
+  zoom: ChartZoom | null,
+  search: Pick<MovementsSearch, "from" | "to">,
+): ChartZoom | null {
+  return zoom !== null && sameDates(zoom.applied, search) ? zoom : null;
 }
 
 /**
@@ -278,4 +316,26 @@ export function barRange(
     }
   }
   return { from: apiInstant(from), to: apiInstant(to) };
+}
+
+/**
+ * What a bar click does. The bar's range is clamped to the current dates, as barRange does. When it covers the whole
+ * current range, the chart is already zoomed into that bar, so the click goes back to the dates the zoom replaced. Any
+ * other bar narrows the dates and starts a new one-level zoom.
+ */
+export function barClick(
+  periodStart: string,
+  period: ChartPeriod,
+  search: Pick<MovementsSearch, "from" | "to">,
+  zoom: ChartZoom | null,
+): { dates: ChartDates; zoom: ChartZoom | null } {
+  const next = barRange(periodStart, period, search);
+  const current = activeZoom(zoom, search);
+  if (current !== null && sameDates(next, search)) {
+    return { dates: current.previous, zoom: null };
+  }
+  return {
+    dates: next,
+    zoom: { applied: next, previous: { from: search.from, to: search.to } },
+  };
 }

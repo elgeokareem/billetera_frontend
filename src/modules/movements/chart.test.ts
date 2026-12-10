@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { apiInstant } from "../shared/dateRange";
 import {
+  activeZoom,
+  barClick,
   barRange,
   CHART_NO_CATEGORY_KEY,
   CHART_OTHER_KEY,
@@ -10,6 +12,8 @@ import {
   chartRows,
   chartSummary,
   chartTotalsQuery,
+  sameDates,
+  seriesByValue,
 } from "./chart";
 import type { AssetTotalRow } from "./types";
 import { parseMovementsSearch } from "./search";
@@ -335,5 +339,117 @@ describe("barRange", () => {
         to: "2026-11-10T03:00:00Z",
       }),
     ).toEqual({ from: "2026-11-02T03:00:00Z", to: "2026-11-03T03:00:00Z" });
+  });
+});
+
+describe("sameDates", () => {
+  it("matches the same instants written with different offsets", () => {
+    expect(
+      sameDates(
+        { from: "2026-11-02T03:00:00Z", to: "2026-11-03T03:00:00Z" },
+        { from: "2026-11-02T00:00:00-03:00", to: "2026-11-03T00:00:00-03:00" },
+      ),
+    ).toBe(true);
+  });
+
+  it("matches a missing end only with a missing end", () => {
+    expect(sameDates({}, { from: undefined, to: undefined })).toBe(true);
+    expect(sameDates({ from: "2026-11-02T03:00:00Z" }, {})).toBe(false);
+    expect(sameDates({}, { to: "2026-11-03T03:00:00Z" })).toBe(false);
+  });
+
+  it("rejects ranges that end at different instants", () => {
+    expect(sameDates({ from: "2026-11-02T03:00:00Z" }, { from: "2026-11-02T04:00:00Z" })).toBe(false);
+  });
+});
+
+describe("activeZoom", () => {
+  const applied = { from: "2026-10-01T03:00:00Z", to: "2026-11-01T03:00:00Z" };
+  const zoom = { applied, previous: {} };
+
+  it("keeps a zoom while the search still has the dates it applied", () => {
+    const search = { from: applied.from, to: applied.to, direction: "out" };
+    expect(activeZoom(zoom, search)).toBe(zoom);
+  });
+
+  it("drops a zoom once the dates changed elsewhere", () => {
+    expect(activeZoom(zoom, { from: applied.from, to: "2026-11-02T03:00:00Z" })).toBeNull();
+    expect(activeZoom(zoom, {})).toBeNull();
+  });
+
+  it("stays null with no zoom", () => {
+    expect(activeZoom(null, applied)).toBeNull();
+  });
+});
+
+describe("barClick", () => {
+  const october = { from: "2026-10-01T03:00:00Z", to: "2026-11-01T03:00:00Z" };
+  const day = { from: "2026-10-15T03:00:00Z", to: "2026-10-16T03:00:00Z" };
+
+  it("narrows to the bar and remembers the dates it replaced", () => {
+    expect(barClick("2026-10-01T03:00:00Z", "month", {}, null)).toEqual({
+      dates: october,
+      zoom: { applied: october, previous: {} },
+    });
+  });
+
+  it("restores the previous dates when the bar that fills the view is clicked again", () => {
+    expect(barClick("2026-10-15T03:00:00Z", "day", day, { applied: day, previous: october })).toEqual({
+      dates: october,
+      zoom: null,
+    });
+  });
+
+  it("ignores a zoom whose dates no longer match the search", () => {
+    const november = { from: "2026-11-01T03:00:00Z", to: "2026-12-01T03:00:00Z" };
+    expect(barClick("2026-11-10T03:00:00Z", "day", november, { applied: october, previous: {} })).toEqual({
+      dates: { from: "2026-11-10T03:00:00Z", to: "2026-11-11T03:00:00Z" },
+      zoom: {
+        applied: { from: "2026-11-10T03:00:00Z", to: "2026-11-11T03:00:00Z" },
+        previous: november,
+      },
+    });
+  });
+
+  it("steps back one level after repeated drill-downs", () => {
+    const first = barClick("2026-10-01T03:00:00Z", "month", {}, null);
+    const second = barClick("2026-10-15T03:00:00Z", "day", first.dates, first.zoom);
+    expect(second.zoom?.previous).toEqual(first.dates);
+    expect(barClick("2026-10-15T03:00:00Z", "day", second.dates, second.zoom)).toEqual({
+      dates: first.dates,
+      zoom: null,
+    });
+  });
+
+  it("restores an open previous range as it was", () => {
+    const previous = { from: "2026-10-01T03:00:00Z" };
+    expect(barClick("2026-10-15T03:00:00Z", "day", day, { applied: day, previous })).toEqual({
+      dates: previous,
+      zoom: null,
+    });
+  });
+});
+
+describe("seriesByValue", () => {
+  const series = [{ key: "a" }, { key: "b" }, { key: "c" }];
+  const keys = (items: readonly { key: string }[]) => items.map((item) => item.key);
+
+  it("orders the series by the period's amount, largest first", () => {
+    expect(keys(seriesByValue(series, { a: "9", b: "100", c: "10" }))).toEqual(["b", "c", "a"]);
+  });
+
+  it("compares exact decimal strings instead of text or floats", () => {
+    expect(keys(seriesByValue(series, { a: "9", b: "100", c: "10" }))).toEqual(["b", "c", "a"]);
+    expect(keys(seriesByValue([{ key: "a" }, { key: "b" }], { a: "0.2", b: "0.10" }))).toEqual(["a", "b"]);
+  });
+
+  it("keeps the given order on ties", () => {
+    expect(keys(seriesByValue(series, { a: "5", b: "5", c: "5" }))).toEqual(["a", "b", "c"]);
+    expect(keys(seriesByValue(series, { a: "5", b: "1", c: "5" }))).toEqual(["a", "c", "b"]);
+  });
+
+  it("counts a missing value as zero and leaves the input alone", () => {
+    expect(keys(seriesByValue([{ key: "a" }, { key: "b" }], { a: "-1" }))).toEqual(["b", "a"]);
+    expect(keys(series)).toEqual(["a", "b", "c"]);
   });
 });

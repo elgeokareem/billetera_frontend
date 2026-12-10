@@ -6,7 +6,7 @@ import { formatDate, formatMonth, formatShortDate, formatUsd } from "../shared/f
 import { formatUsdTick } from "../shared/chartFormat";
 import { maskText } from "../shared/privacy";
 import { useBalancesHidden } from "../shared/usePrivacy";
-import type { ChartBucket, ChartMode, ChartPeriod } from "./chart";
+import { type ChartBucket, type ChartMode, type ChartPeriod, seriesByValue } from "./chart";
 import ChartLegend from "./ChartLegend";
 
 /** A bar series as the chart draws it: its data key, its label and its colour. */
@@ -45,8 +45,9 @@ function axisLabel(period: ChartPeriod, periodStart: string) {
 /**
  * The movements chart's bars, on @mantine/charts. Total mode draws one bar per period; By category stacks the categories,
  * largest first and no category last. The bar values pass through Number only for their height: the tooltip formats the API's
- * exact strings. While balances are hidden, the value axis and the tooltip values show the mask, and the bars stay, since
- * their height can't be read as an amount. Picking a bar reports its period start.
+ * exact strings, and lists that period's series largest first, whatever their whole-range order. While balances are hidden,
+ * the value axis and the tooltip values show the mask, and the bars stay, since their height can't be read as an amount.
+ * Picking a bar reports its period start.
  */
 export default function MovementsBarChart({
   buckets,
@@ -72,13 +73,15 @@ export default function MovementsBarChart({
     if (!active || bucket === undefined) {
       return null;
     }
+    // The period's own amounts decide the tooltip order, not the whole-range order the series come in.
+    const ordered = seriesByValue(series, bucket.values);
     return (
       <Paper bg="dark.5" radius="md" p="xs" shadow="md">
         <Text size="xs" c="dimmed">
           {formatDate(bucket.periodStart)}
         </Text>
         <Stack gap={2} mt={4}>
-          {series.map((item) => (
+          {ordered.map((item) => (
             <Group key={item.key} justify="space-between" gap="xl" wrap="nowrap">
               <Text size="sm">{item.label}</Text>
               <Text size="sm" fw={600} style={{ whiteSpace: "nowrap" }}>

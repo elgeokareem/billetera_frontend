@@ -277,6 +277,7 @@
       "byCategory": "By category",
       "hide": "Hide chart",
       "show": "Show chart",
+      "back": "Back to previous range",
       "out": "Out",
       "in": "In",
       "summaryCount_one": "{{count}} movement",

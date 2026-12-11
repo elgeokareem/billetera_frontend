@@ -3,7 +3,7 @@ import type { RegisterForm } from "./types";
 export type RegisterField = keyof RegisterForm;
 
 export const REGISTER_FIELDS: readonly RegisterField[] = [
-  "email",
+  "username",
   "password",
   "confirm_password",
 ];
@@ -14,11 +14,12 @@ export const PASSWORD_MIN_LENGTH = 3;
 /** The backend refuses passwords over 72 UTF-8 bytes (bcrypt's limit). */
 export const PASSWORD_MAX_BYTES = 72;
 
-const EMAIL_PATTERN = /^\S+@\S+$/;
+/** The backend's username rule, mirrored: 3 to 32, starting with a letter or digit, then letters, digits, `.`, `_`, `-`. */
+const USERNAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{2,31}$/;
 
-/** Returns a translation key, or null when the email is valid. */
-export function emailError(value: string): string | null {
-  return EMAIL_PATTERN.test(value) ? null : "auth.invalidEmail";
+/** Returns a translation key, or null when the username is valid. Surrounding whitespace is ignored. */
+export function usernameError(value: string): string | null {
+  return USERNAME_PATTERN.test(value.trim()) ? null : "auth.invalidUsername";
 }
 
 /** Returns a translation key, or null when the password is valid. */

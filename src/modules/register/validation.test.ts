@@ -2,28 +2,42 @@ import { describe, expect, it } from "vitest";
 import type { RegisterForm } from "./types";
 import {
   confirmPasswordError,
-  emailError,
   fieldsToRevalidate,
   passwordError,
   type RegisterField,
+  usernameError,
 } from "./validation";
 
 const form = (over: Partial<RegisterForm> = {}): RegisterForm => ({
-  email: "",
+  username: "",
   password: "",
   confirm_password: "",
   ...over,
 });
 
-describe("emailError", () => {
-  it("accepts an email with a local part and a domain", () => {
-    expect(emailError("a@b")).toBeNull();
+describe("usernameError", () => {
+  it("accepts letters, digits, dots, dashes and underscores, starting with a letter or digit", () => {
+    expect(usernameError("abc")).toBeNull();
+    expect(usernameError("New.User")).toBeNull();
+    expect(usernameError("a.b_c-d")).toBeNull();
+    expect(usernameError("a".repeat(32))).toBeNull();
+    expect(usernameError("  New.User  ")).toBeNull();
   });
 
-  it("rejects empty, malformed and whitespace-containing emails", () => {
-    expect(emailError("")).toBe("auth.invalidEmail");
-    expect(emailError("foo")).toBe("auth.invalidEmail");
-    expect(emailError("a b@c")).toBe("auth.invalidEmail");
+  it("rejects empty, short, long, leading punctuation, spaces, @ and non-ASCII values", () => {
+    for (const value of [
+      "",
+      "ab",
+      "a".repeat(33),
+      ".abc",
+      "-abc",
+      "_abc",
+      "a@b",
+      "a b",
+      "ñandú",
+    ]) {
+      expect(usernameError(value)).toBe("auth.invalidUsername");
+    }
   });
 });
 
@@ -59,32 +73,32 @@ describe("confirmPasswordError", () => {
 });
 
 describe("fieldsToRevalidate", () => {
-  it("returns nothing when nothing is live and only email changed", () => {
+  it("returns nothing when nothing is live and only username changed", () => {
     expect(
       fieldsToRevalidate(
-        form({ email: "a@b" }),
+        form({ username: "new.user" }),
         form(),
         new Set<RegisterField>(),
       ),
     ).toEqual([]);
   });
 
-  it("returns a live email that changed", () => {
+  it("returns a live username that changed", () => {
     expect(
       fieldsToRevalidate(
-        form({ email: "a@b" }),
+        form({ username: "new.user" }),
         form(),
-        new Set<RegisterField>(["email"]),
+        new Set<RegisterField>(["username"]),
       ),
-    ).toEqual(["email"]);
+    ).toEqual(["username"]);
   });
 
-  it("returns nothing when only password changed and email is live", () => {
+  it("returns nothing when only password changed and username is live", () => {
     expect(
       fieldsToRevalidate(
         form({ password: "abc" }),
         form(),
-        new Set<RegisterField>(["email"]),
+        new Set<RegisterField>(["username"]),
       ),
     ).toEqual([]);
   });
@@ -132,9 +146,9 @@ describe("fieldsToRevalidate", () => {
   it("returns nothing when values are equal even with every field live", () => {
     expect(
       fieldsToRevalidate(
-        form({ email: "a@b", password: "abc", confirm_password: "abc" }),
-        form({ email: "a@b", password: "abc", confirm_password: "abc" }),
-        new Set<RegisterField>(["email", "password", "confirm_password"]),
+        form({ username: "new.user", password: "abc", confirm_password: "abc" }),
+        form({ username: "new.user", password: "abc", confirm_password: "abc" }),
+        new Set<RegisterField>(["username", "password", "confirm_password"]),
       ),
     ).toEqual([]);
   });

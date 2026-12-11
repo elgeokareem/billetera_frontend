@@ -26,8 +26,11 @@
     "settings": "Ajustes"
   },
   "auth": {
-    "email": "Correo",
-    "emailPlaceholder": "tu@ejemplo.com",
+    "identifier": "Correo o nombre de usuario",
+    "identifierPlaceholder": "tu@ejemplo.com o tu nombre de usuario",
+    "identifierRequired": "Escribe tu correo o nombre de usuario",
+    "username": "Nombre de usuario",
+    "usernamePlaceholder": "tu-nombre-de-usuario",
     "password": "Contraseña",
     "passwordPlaceholder": "Tu contraseña",
     "confirmPassword": "Confirmar contraseña",
@@ -43,7 +46,7 @@
     "registerSubmit": "Crear cuenta",
     "registerSuccess": "Cuenta creada. Ya puedes iniciar sesión.",
     "sessionExpired": "Tu sesión expiró. Inicia sesión de nuevo.",
-    "invalidEmail": "Escribe un correo válido",
+    "invalidUsername": "Usa de 3 a 32 letras, números, puntos, guiones o guiones bajos, empezando por una letra o un número.",
     "passwordRequired": "Escribe tu contraseña",
     "passwordTooShort": "Usa al menos 3 caracteres",
     "passwordMismatch": "Las contraseñas no coinciden"
@@ -456,8 +459,8 @@
   "errors": {
     "generic": "Algo salió mal. Inténtalo de nuevo.",
     "network": "No se puede conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
-    "invalidLogin": "Correo o contraseña incorrectos.",
-    "alreadyRegistered": "Ese correo ya tiene una cuenta.",
+    "invalidLogin": "Correo o nombre de usuario, o contraseña, incorrectos.",
+    "alreadyRegistered": "Ese nombre de usuario ya tiene una cuenta.",
     "passwordTooLong": "Esa contraseña es demasiado larga.",
     "invalidKey": "La clave de API y el secreto deben tener cada uno de 16 a 128 letras y números. Cópialos de nuevo desde Binance.",
     "keyRejected": "Binance rechazó esta clave. Comprueba que la copiaste bien.",

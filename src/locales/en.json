@@ -26,8 +26,11 @@
     "settings": "Settings"
   },
   "auth": {
-    "email": "Email",
-    "emailPlaceholder": "you@example.com",
+    "identifier": "Email or username",
+    "identifierPlaceholder": "you@example.com or your username",
+    "identifierRequired": "Enter your email or username",
+    "username": "Username",
+    "usernamePlaceholder": "your-username",
     "password": "Password",
     "passwordPlaceholder": "Your password",
     "confirmPassword": "Confirm password",
@@ -43,7 +46,7 @@
     "registerSubmit": "Create account",
     "registerSuccess": "Account created. You can log in now.",
     "sessionExpired": "Your session expired. Please log in again.",
-    "invalidEmail": "Enter a valid email",
+    "invalidUsername": "Use 3 to 32 letters, numbers, dots, dashes or underscores, starting with a letter or number.",
     "passwordRequired": "Enter your password",
     "passwordTooShort": "Use at least 3 characters",
     "passwordMismatch": "The passwords don't match"
@@ -456,8 +459,8 @@
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "network": "Can't reach the server. Check your connection and try again.",
-    "invalidLogin": "Wrong email or password.",
-    "alreadyRegistered": "That email already has an account.",
+    "invalidLogin": "Wrong email or username, or wrong password.",
+    "alreadyRegistered": "That username already has an account.",
     "passwordTooLong": "That password is too long.",
     "invalidKey": "The API key and the secret must each be 16 to 128 letters and numbers. Copy them again from Binance.",
     "keyRejected": "Binance rejected this key. Check that you copied it correctly.",

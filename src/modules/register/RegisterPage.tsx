@@ -11,11 +11,11 @@ import { useRegister } from "./hooks";
 import type { RegisterForm } from "./types";
 import {
   confirmPasswordError,
-  emailError,
   fieldsToRevalidate,
   passwordError,
   REGISTER_FIELDS,
   type RegisterField,
+  usernameError,
 } from "./validation";
 
 // Translates a validation key; null stays null (no error).
@@ -31,9 +31,9 @@ export function RegisterPage() {
   const [live] = useState(() => new Set<RegisterField>());
 
   const form: UseFormReturnType<RegisterForm> = useForm<RegisterForm>({
-    initialValues: { email: "", password: "", confirm_password: "" },
+    initialValues: { username: "", password: "", confirm_password: "" },
     validate: {
-      email: (value) => translate(emailError(value)),
+      username: (value) => translate(usernameError(value)),
       password: (value) => translate(passwordError(value)),
       confirm_password: (value, values) =>
         translate(confirmPasswordError(value, values.password)),
@@ -78,12 +78,11 @@ export function RegisterPage() {
         })}
       >
         <TextInput
-          label={t("auth.email")}
-          placeholder={t("auth.emailPlaceholder")}
-          type="email"
-          autoComplete="email"
-          {...form.getInputProps("email")}
-          onBlur={validateOnBlur("email")}
+          label={t("auth.username")}
+          placeholder={t("auth.usernamePlaceholder")}
+          autoComplete="username"
+          {...form.getInputProps("username")}
+          onBlur={validateOnBlur("username")}
         />
         <PasswordInput
           label={t("auth.password")}

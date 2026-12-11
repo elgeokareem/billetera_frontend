@@ -18,17 +18,21 @@ export function LoginPage() {
   const { redirect: redirectTo } = useSearch({ from: "/login" });
 
   const form = useForm({
-    initialValues: { email: "", password: "" },
+    initialValues: { identifier: "", password: "" },
     validate: {
-      email: (value) =>
-        /^\S+@\S+$/.test(value) ? null : i18n.t("auth.invalidEmail"),
+      identifier: (value) =>
+        value.trim() ? null : i18n.t("auth.identifierRequired"),
       password: (value) => (value ? null : i18n.t("auth.passwordRequired")),
     },
   });
 
   const mutation = useMutation({
     mutationFn: (values: typeof form.values) =>
-      axios.post("/auth/login", values),
+      // The API keeps the email field for the deployed frontend; its value is the email or the username.
+      axios.post("/auth/login", {
+        email: values.identifier,
+        password: values.password,
+      }),
     onSuccess: () => {
       toast.success(t("auth.loginSuccess"));
       // Nothing from an earlier session may show in this one.
@@ -50,11 +54,10 @@ export function LoginPage() {
     >
       <form onSubmit={form.onSubmit((values) => mutation.mutate(values))}>
         <TextInput
-          label={t("auth.email")}
-          placeholder={t("auth.emailPlaceholder")}
-          type="email"
-          autoComplete="email"
-          {...form.getInputProps("email")}
+          label={t("auth.identifier")}
+          placeholder={t("auth.identifierPlaceholder")}
+          autoComplete="username"
+          {...form.getInputProps("identifier")}
         />
         <PasswordInput
           label={t("auth.password")}

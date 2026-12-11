@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Log in
-         * @description Checks the email and password, and starts a session. The token is in the access_token cookie, not in the body. A password over 72 bytes gets the same 401 as a wrong one.
+         * @description Checks the email or username and the password, and starts a session. The token is in the access_token cookie, not in the body. A password over 72 bytes gets the same 401 as a wrong one.
          */
         post: operations["auth.login"];
         delete?: never;
@@ -55,7 +55,7 @@ export interface paths {
         put?: never;
         /**
          * Register
-         * @description Creates an account with an email and a password of at most 72 bytes. confirm_password must equal password. It doesn't start a session, so log in after it.
+         * @description Creates an account with a username and a password of at most 72 bytes. confirm_password must equal password. It doesn't start a session, so log in after it.
          */
         post: operations["auth.register"];
         delete?: never;
@@ -437,6 +437,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         "auth.LOGIN": {
+            /** @description The email of an account created before usernames, or the username of one created after. */
             email: string;
             password: string;
         };
@@ -450,8 +451,8 @@ export interface components {
         };
         "auth.REGISTER": {
             confirm_password: string;
-            email: string;
             password: string;
+            username: string;
         };
         "auth.RegisterResponse": {
             message: string;
@@ -863,7 +864,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The email and the password */
+        /** @description The email or username and the password */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["auth.LOGIN"];
@@ -890,7 +891,7 @@ export interface operations {
                     "application/json": components["schemas"]["shared.MessageErrorResponse"];
                 };
             };
-            /** @description The email or the password is wrong */
+            /** @description The email, username or password is wrong */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -966,7 +967,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The email, the password and confirm_password, which must equal password */
+        /** @description The username, the password and confirm_password, which must equal password */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["auth.REGISTER"];
@@ -982,7 +983,7 @@ export interface operations {
                     "application/json": components["schemas"]["auth.RegisterResponse"];
                 };
             };
-            /** @description The body is missing a field or isn't valid, or the password is over 72 bytes */
+            /** @description The body is missing a field or isn't valid, the username is invalid, or the password is over 72 bytes */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1000,7 +1001,7 @@ export interface operations {
                     "application/json": components["schemas"]["shared.ErrorResponse"];
                 };
             };
-            /** @description The email is already registered */
+            /** @description The username is already registered */
             409: {
                 headers: {
                     [name: string]: unknown;

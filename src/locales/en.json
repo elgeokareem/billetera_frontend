@@ -454,7 +454,17 @@
     }
   },
   "settings": {
-    "accountTitle": "Account"
+    "accountTitle": "Account",
+    "deleteAccount": {
+      "action": "Delete account",
+      "title": "Delete your account?",
+      "body": "This permanently deletes your account and everything saved in Billetera: balances, movements, categories, tags and your Binance key. It can't be undone. Your Binance account and its API key aren't changed; revoke the key in Binance if you want to remove it there.",
+      "password": "Current password",
+      "wrongPassword": "That password is wrong.",
+      "cancel": "Cancel",
+      "confirm": "Delete account",
+      "success": "Your account was deleted."
+    }
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",

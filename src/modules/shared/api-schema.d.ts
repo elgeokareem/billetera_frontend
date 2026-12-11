@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete account
+         * @description Deletes the authenticated account and every row that belongs to it: Binance credentials, snapshots, movements, categories and tags. The body carries the current password. A request that authenticates with the access_token cookie must come from an allowed origin.
+         */
+        delete: operations["auth.deleteAccount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -436,6 +456,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        "auth.DELETE_ACCOUNT": {
+            password: string;
+        };
         "auth.LOGIN": {
             /** @description The email of an account created before usernames, or the username of one created after. */
             email: string;
@@ -857,6 +880,67 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "auth.deleteAccount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The current password */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["auth.DELETE_ACCOUNT"];
+            };
+        };
+        responses: {
+            /** @description The account and its data are deleted */
+            204: {
+                headers: {
+                    /** @description Clears the access_token cookie */
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The password is missing or wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.MessageErrorResponse"];
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+            /** @description Origin not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+            /** @description Server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+        };
+    };
     "auth.login": {
         parameters: {
             query?: never;

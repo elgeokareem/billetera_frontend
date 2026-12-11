@@ -454,7 +454,17 @@
     }
   },
   "settings": {
-    "accountTitle": "Cuenta"
+    "accountTitle": "Cuenta",
+    "deleteAccount": {
+      "action": "Eliminar cuenta",
+      "title": "¿Eliminar tu cuenta?",
+      "body": "Esto elimina permanentemente tu cuenta y todo lo guardado en Billetera: saldos, movimientos, categorías, etiquetas y tu clave de Binance. No se puede deshacer. Tu cuenta de Binance y su clave de API no cambian; revoca la clave en Binance si quieres eliminarla allí.",
+      "password": "Contraseña actual",
+      "wrongPassword": "Esa contraseña es incorrecta.",
+      "cancel": "Cancelar",
+      "confirm": "Eliminar cuenta",
+      "success": "Tu cuenta fue eliminada."
+    }
   },
   "errors": {
     "generic": "Algo salió mal. Inténtalo de nuevo.",

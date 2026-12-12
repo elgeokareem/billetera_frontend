@@ -33,20 +33,19 @@ Frontend of the billetera project.
 
 ## Deploy
 
-The frontend is hosted on Netlify at `https://billetera.william-vegas.com`.
+The frontend is hosted on the VPS (`172.233.186.139`) at `https://billetera.william-vegas.com`, served by nginx from `/opt/billetera_frontend/current` — a symlink to `releases/<commit>` under `/opt/billetera_frontend/` (specs/2026-12-12-vps-hosting).
 
-- Netlify builds and publishes `main` using `netlify.toml` (`pnpm build`, publish `dist`, SPA rewrite to `/index.html`).
-- `VITE_BACKEND_ENDPOINT=https://api-billetera.william-vegas.com` is set in Netlify's environment variables. Without it the build fails on Netlify (`vite.config.ts` checks this).
-- The site and the API must be on the same site (both under `william-vegas.com`), because of the session cookie and the backend's origin check. The backend's `CORS_ALLOWED_ORIGINS` must include `https://billetera.william-vegas.com`.
-- `.github/workflows/ci.yml` runs the API type check, lint, tests and build on pushes and PRs to `main`.
-- The site is an installable PWA (specs/2026-12-12-pwa-shell): `vite-plugin-pwa` in `vite.config.ts` emits `sw.js` + `manifest.webmanifest` in the build; the worker precaches the app shell and the Google fonts, never the API. Updates are prompt-style: the `PwaUpdatePrompt` banner offers a reload. `netlify.toml` serves `sw.js` and `manifest.webmanifest` with `Cache-Control: no-cache`, so an installed app never latches onto a stale worker.
+- `.github/workflows/ci.yml` runs the API type check, lint, tests and build on pushes and PRs to `main`, and on a push to `main` the `deploy` job publishes: it builds with `VITE_BACKEND_ENDPOINT=https://api-billetera.william-vegas.com` and `DEPLOY=true` (the guard in `vite.config.ts` fails a deploy build without the endpoint), then `rsync`s `dist/` to a new release over SSH as root with the `VPS_DEPLOY_KEY` secret (public half in the VPS's `authorized_keys`), flips the `current` symlink and keeps the five newest releases. One Action log holds everything about a release. Rollback: point `current` at the previous release, nothing else.
+- The nginx vhost is `/etc/nginx/sites-available/billetera-frontend.conf`: SPA `try_files`, `sw.js`/`manifest.webmanifest` as `no-cache` (the PWA update flow), `application/manifest+json` for the manifest (nginx's `mime.types` doesn't know the extension), immutable caching for the hashed `/assets/`, and gzip (the box's nginx has none configured).
+- The site and the API are on the same VPS (both under `william-vegas.com`), because of the session cookie and the backend's origin check. The backend's `CORS_ALLOWED_ORIGINS` must include `https://billetera.william-vegas.com`.
+- The site is an installable PWA (specs/2026-12-12-pwa-shell): `vite-plugin-pwa` in `vite.config.ts` emits `sw.js` + `manifest.webmanifest` in the build; the worker precaches the app shell and the Google fonts, never the API. Updates are prompt-style: the `PwaUpdatePrompt` banner offers a reload. The vhost's no-cache rules keep installed apps off a stale worker.
 
-HTTPS uses a custom Let's Encrypt certificate, issued on the VPS with certbot DNS-01 and uploaded to Netlify by hand. It expires on 2027-02-05, so renew it by hand before then:
+HTTPS uses the custom Let's Encrypt certificate for `billetera.william-vegas.com`, served directly by nginx. It expires on 2027-02-05, so renew it by hand before then:
 
 1. On the VPS, `touch /root/billetera-cert/ARMED`, then run `certbot certonly --manual --preferred-challenges dns --manual-auth-hook /root/billetera-cert/dns-hook.sh --cert-name billetera.william-vegas.com -d billetera.william-vegas.com --key-type rsa --non-interactive`. It waits up to 40 minutes for the TXT record and prints nothing while it waits.
 2. In a second SSH session, `cat /root/billetera-cert/challenge.txt` and add that value as a TXT record with host `_acme-challenge.billetera` in Namecheap. certbot continues on its own once the record is visible.
 3. When certbot says the certificate was received, `rm /root/billetera-cert/ARMED`, so the automatic certbot timer skips this certificate instead of waiting for a record.
-4. Paste `cert.pem` (Certificate), `privkey.pem` (Private key) and `chain.pem` (Intermediate chain, which holds two certificate blocks; paste both) from `/etc/letsencrypt/live/billetera.william-vegas.com/` into Netlify's custom certificate settings.
+4. `nginx -t && systemctl reload nginx` — both vhosts serve the new files. (The old flow also uploaded the cert to Netlify; that step is gone with Netlify.)
 5. Delete the TXT record.
 
 ## Spec-Driven Development

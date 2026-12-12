@@ -41,3 +41,4 @@ See [ROADMAP.md](ROADMAP.md) for the overall plan.
 | [Connect Credentials Autofill](2026-12-12-connect-credentials-autofill/SPEC.md) ([plan](2026-12-12-connect-credentials-autofill/PLAN.md)) | bugfix | built | Identity | 2026-12-12 |
 | [PWA Shell](2026-12-12-pwa-shell/SPEC.md) ([plan](2026-12-12-pwa-shell/PLAN.md)) | feature | built, browser check pending | Platform | 2026-12-12 |
 | [Movements Custom Range](2026-12-12-movements-custom-range/SPEC.md) ([plan](2026-12-12-movements-custom-range/PLAN.md)) | feature | built, browser check pending | Portfolio | 2026-12-12 |
+| [VPS Hosting](2026-12-12-vps-hosting/SPEC.md) ([plan](2026-12-12-vps-hosting/PLAN.md)) | refactor | built, DNS flip pending | Platform | 2026-12-12 |

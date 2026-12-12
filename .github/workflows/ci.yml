@@ -62,3 +62,58 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  # The deploy of specs/2026-12-12-vps-hosting: after verify, on main only, the
+  # Action itself publishes to the VPS, so everything about a release is in one log.
+  deploy:
+    name: Deploy to the VPS
+    needs: verify
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Public the moment DNS points at the VPS; the only secret is the key.
+      VPS_HOST: 172.233.186.139
+      VPS_USER: root
+      WEBROOT: /opt/billetera_frontend
+    steps:
+      - name: Check out the frontend
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+        env:
+          VITE_BACKEND_ENDPOINT: https://api-billetera.william-vegas.com
+          DEPLOY: "true"
+
+      - name: Set up the SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_DEPLOY_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Publish the release
+        run: |
+          sha="${GITHUB_SHA:0:12}"
+          ssh "$VPS_USER@$VPS_HOST" "mkdir -p '$WEBROOT/releases/$sha'"
+          rsync -a --delete dist/ "$VPS_USER@$VPS_HOST:$WEBROOT/releases/$sha/"
+          ssh "$VPS_USER@$VPS_HOST" "cd '$WEBROOT' && ln -sfn 'releases/$sha' current && cd releases && ls -1t | tail -n +6 | xargs -r rm -rf"
+          echo "current -> $(ssh "$VPS_USER@$VPS_HOST" "readlink '$WEBROOT/current'")"
+
+      - name: Release
+        run: echo "Deployed ${{ github.sha }} to https://billetera.william-vegas.com"

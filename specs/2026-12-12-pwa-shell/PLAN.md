@@ -60,3 +60,4 @@ Implemented on 2026-12-12, uncommitted.
   2. The `virtual:pwa-register` module imports `workbox-window`, which pnpm doesn't hoist from the plugin — added as its own devDependency (7.4.1); without it the build fails to resolve the import.
   3. The maskable icons came out of ImageMagick as 16-bit PNGs (563 kB for the 512). Re-encoded every icon with `-strip -colors 256`: all four together went from ~830 kB to ~24 kB, with the art bounding box unchanged (the maskable content sits at radius 196 of the 204.8 safe radius).
 - The browser check is left for the user after the deploy, with the steps above.
+- **Installability follow-up, fixed 2026-12-12:** Netlify serves `.webmanifest` as `application/octet-stream`, which Chrome refuses, so no browser offered to install the app even though everything else worked. `netlify.toml` now sends `Content-Type: application/manifest+json` for the manifest (with the existing no-cache).

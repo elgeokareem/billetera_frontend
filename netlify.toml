@@ -14,13 +14,17 @@
   status = 200
 
 # The service worker and the manifest must never be served stale: a cached sw.js
-# can keep an installed app on an old shell (specs/2026-12-12-pwa-shell).
+# can keep an installed app on an old shell (specs/2026-12-12-pwa-shell). The
+# manifest also needs its own content type: Netlify doesn't know the
+# .webmanifest extension and sends application/octet-stream, which Chrome
+# refuses, so the browser never offers to install the app.
 [[headers]]
-  for = "/sw.js"
+  for = "/manifest.webmanifest"
   [headers.values]
+    Content-Type = "application/manifest+json"
     Cache-Control = "no-cache"
 
 [[headers]]
-  for = "/manifest.webmanifest"
+  for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"

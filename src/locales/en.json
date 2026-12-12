@@ -288,7 +288,8 @@
       "all": "All dates",
       "thisMonth": "This month",
       "lastMonth": "Last month",
-      "last90Days": "Last 90 days"
+      "last90Days": "Last 90 days",
+      "custom": "Custom range"
     },
     "filters": {
       "toggle": "Filters",

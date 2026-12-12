@@ -9,8 +9,10 @@ import {
   withText,
 } from "./search";
 import type { MovementKind } from "./types";
+import type { TFunction } from "i18next";
 
-export type Translate = (key: string, options?: Record<string, string>) => string;
+/** The translator the chips render with: the app's own t, as react-i18next types it. */
+export type Translate = TFunction<"translation", undefined>;
 
 /** One active filter, as a removable chip. `without` is the search with this filter taken out. */
 export interface FilterChip {

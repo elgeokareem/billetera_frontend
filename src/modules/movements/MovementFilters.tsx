@@ -1,8 +1,9 @@
 import { Button, Checkbox, Chip, Group, MultiSelect, SegmentedControl, SimpleGrid, Stack, TagsInput, Text } from "@mantine/core";
+import { DatePickerInput, type DatesRangeValue, type DateStringValue } from "@mantine/dates";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Category } from "../categories/types";
-import { KIND_KEYS, rangeLabel } from "./labels";
+import { KIND_KEYS } from "./labels";
 import {
   activePreset,
   assetSymbols,
@@ -14,12 +15,15 @@ import {
   MOVEMENT_STATUSES,
   REVIEW_ITEMS,
   type MovementsSearch,
+  pickedRange,
+  pickerDays,
   presetRange,
   withFilter,
   withList,
   withoutKey,
 } from "./search";
 import type { MovementStatus } from "./types";
+import "@mantine/dates/styles.css";
 
 /** Chips are at least 44px tall, as every control is. */
 const CHIP_STYLES = { label: { minHeight: 44, paddingInline: 16 } };
@@ -39,8 +43,8 @@ interface MovementFiltersProps {
 export function MovementFilters({ search, onChange, categories, knownTags, now }: MovementFiltersProps) {
   const { t } = useTranslation();
   const preset = activePreset(search, now);
-  const custom = !preset && search.from && search.to ? rangeLabel(search.from, search.to) : undefined;
-  const dateValue = preset ?? (custom ? "custom" : "all");
+  const hasRange = search.from !== undefined && search.to !== undefined;
+  const dateValue = preset ?? (hasRange ? "custom" : "all");
   const categoryData = [
     { value: "none", label: t("movements.noCategory") },
     ...(categories ?? []).map((category) => ({ value: String(category.id), label: category.name })),
@@ -57,6 +61,18 @@ export function MovementFilters({ search, onChange, categories, knownTags, now }
     } else if (value !== "custom") {
       const range = presetRange(value as DatePreset, now);
       onChange({ ...search, from: range.from, to: range.to });
+    }
+  }
+
+  // A whole picked range reaches the URL, and a cleared picker removes it, like the All chip. Mantine's declared
+  // onChange type names strings, but the calendar emits Date objects at runtime, and new Date takes both, so the
+  // value is read without betting on either.
+  function pickCustomRange(next: DatesRangeValue<DateStringValue>) {
+    const [start, end] = next.map((day) => (day === null ? null : new Date(day))) as [Date | null, Date | null];
+    if (start !== null && end !== null) {
+      onChange({ ...search, ...pickedRange(start, end) });
+    } else if (start === null && end === null) {
+      onChange(withoutKey(search, "from"));
     }
   }
 
@@ -196,13 +212,21 @@ export function MovementFilters({ search, onChange, categories, knownTags, now }
                 {t(`movements.dates.${item}`)}
               </Chip>
             ))}
-            {custom && (
-              <Chip value="custom" variant="outline" color="accent" styles={CHIP_STYLES}>
-                {custom}
-              </Chip>
-            )}
           </Group>
         </Chip.Group>
+        <DatePickerInput
+          // Remounting on a range change shows the new days at once and drops the calendar's in-progress pick when
+          // the range came from elsewhere: a chip, a preset, the removable chips row.
+          key={`${search.from ?? "none"}|${search.to ?? "none"}`}
+          type="range"
+          allowSingleDateInRange
+          clearable
+          value={pickerDays(search) ?? [null, null]}
+          onChange={pickCustomRange}
+          placeholder={t("movements.dates.custom")}
+          aria-label={t("movements.dates.custom")}
+          styles={{ input: { minHeight: 44 } }}
+        />
       </FilterGroup>
 
       <FilterGroup label={t("movements.filters.reason")}>

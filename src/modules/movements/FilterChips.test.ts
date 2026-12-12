@@ -1,10 +1,11 @@
+import type { TFunction } from "i18next";
 import { describe, expect, it } from "vitest";
 import { filterChips } from "./chips";
 import { parseMovementsSearch, presetRange } from "./search";
 
 // Returns the key with its options, so a test can read what each label names.
-const t = (key: string, options?: Record<string, string>) =>
-  options ? `${key} ${JSON.stringify(options)}` : key;
+const t = ((key: string, options?: Record<string, string>) =>
+  options ? `${key} ${JSON.stringify(options)}` : key) as unknown as TFunction;
 
 const now = new Date(2026, 9, 15, 12, 30);
 const categoryName = (id: string) => ({ "3": "Food", "7": "Rent" })[id];

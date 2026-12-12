@@ -183,6 +183,31 @@ export function presetRange(preset: DatePreset, now: Date) {
   }
 }
 
+/**
+ * The range the custom date picker chose, as API instants: from the start of the first picked day to the start of the
+ * day after the last, which is the exclusive `to` every range of this app uses. A day picked twice is a single-day
+ * range. The local calendar decides the days.
+ */
+export function pickedRange(start: Date, end: Date) {
+  return {
+    from: apiInstant(new Date(start.getFullYear(), start.getMonth(), start.getDate())),
+    to: apiInstant(new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1)),
+  };
+}
+
+/**
+ * The days the custom date picker shows for a range in the search: its first day, and the day before the exclusive
+ * `to`, which is the last day the range includes, both at their local midnight so the picker highlights them whole.
+ * A preset's range shows its days too. undefined when the search has no range.
+ */
+export function pickerDays(search: Pick<MovementsSearch, "from" | "to">): [Date, Date] | undefined {
+  if (!search.from || !search.to) {
+    return undefined;
+  }
+  const last = new Date(new Date(search.to).getTime() - 1);
+  return [new Date(search.from), new Date(last.getFullYear(), last.getMonth(), last.getDate())];
+}
+
 /** The preset whose range the search has, or undefined when the dates are something else, or there are none. */
 export function activePreset(search: Pick<MovementsSearch, "from" | "to">, now: Date): DatePreset | undefined {
   if (!search.from || !search.to) {

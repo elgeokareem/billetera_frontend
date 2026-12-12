@@ -2,8 +2,10 @@ import { needsLabel } from "../movements/spending";
 import { splitSegments, type SplitSegment } from "../movements/splits";
 import type { Movement } from "../movements/types";
 import { formatUsd } from "../shared/format";
+import type { TFunction } from "i18next";
 
-export type Translate = (key: string, options?: Record<string, string>) => string;
+/** The translator the filing text renders with: the app's own t, as react-i18next types it. */
+export type Translate = TFunction<"translation", undefined>;
 
 /** A movement's filing line: the text, and the split segments when it has parts, so the caller can mask amounts. */
 export interface MovementFiling {

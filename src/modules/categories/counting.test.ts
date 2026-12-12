@@ -19,7 +19,7 @@ const t = ((key: string, options?: Record<string, unknown>) => {
     return `${String(options?.names)} +${String(options?.count)}`;
   }
   return `Not counting: ${String(options?.names)}`;
-}) as TFunction;
+}) as unknown as TFunction;
 
 const categories = [
   category(1, "Food"),

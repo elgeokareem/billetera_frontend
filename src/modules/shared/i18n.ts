@@ -1,5 +1,7 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import dayjs from "dayjs";
+import "dayjs/locale/es";
 import en from "../../locales/en.json";
 import es from "../../locales/es.json";
 
@@ -43,7 +45,13 @@ function syncDocumentLanguage(language: string) {
   }
 }
 
+// The calendar of the date pickers follows the app's language, so its month and weekday names are Spanish in Spanish.
+function syncDayjsLocale(language: string) {
+  dayjs.locale(language === "es" ? "es" : "en");
+}
+
 i18n.on("languageChanged", syncDocumentLanguage);
+i18n.on("languageChanged", syncDayjsLocale);
 
 i18n.use(initReactI18next).init({
   resources: { en: { translation: en }, es: { translation: es } },

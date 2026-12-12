@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Movement, MovementKind } from "../movements/types";
 import i18n from "../shared/i18n";
@@ -10,8 +11,8 @@ import {
 } from "./movementText";
 
 // Returns the key with its options, so a test can read what was asked for.
-const t = (key: string, options?: Record<string, string>) =>
-  options ? `${key} ${JSON.stringify(options)}` : key;
+const t = ((key: string, options?: Record<string, string>) =>
+  options ? `${key} ${JSON.stringify(options)}` : key) as unknown as TFunction;
 
 function movement(overrides: Partial<Movement>): Movement {
   return {

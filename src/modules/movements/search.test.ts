@@ -9,6 +9,8 @@ import {
   type MovementsSearch,
   NEEDS_LABEL_SEARCH,
   parseMovementsSearch,
+  pickedRange,
+  pickerDays,
   presetRange,
   REVIEW_SEARCH,
   tagNames,
@@ -249,6 +251,65 @@ describe("date presets", () => {
     expect(activePreset({ from: search.from, to: search.to }, now)).toBe("lastMonth");
     expect(activePreset({ from: search.from, to: "2026-10-02T00:00:00Z" }, now)).toBeUndefined();
     expect(activePreset({}, now)).toBeUndefined();
+  });
+});
+
+describe("picked range", () => {
+  it("spans from the first day's midnight to the day after the last, as instants", () => {
+    expect(pickedRange(new Date(2026, 8, 1), new Date(2026, 8, 30))).toEqual({
+      from: apiInstant(new Date(2026, 8, 1)),
+      to: apiInstant(new Date(2026, 9, 1)),
+    });
+  });
+
+  it("a day picked twice is a single-day range", () => {
+    expect(pickedRange(new Date(2026, 8, 15), new Date(2026, 8, 15))).toEqual({
+      from: apiInstant(new Date(2026, 8, 15)),
+      to: apiInstant(new Date(2026, 8, 16)),
+    });
+  });
+
+  it("rolls over the month and the year", () => {
+    expect(pickedRange(new Date(2026, 0, 31), new Date(2026, 1, 2))).toEqual({
+      from: apiInstant(new Date(2026, 0, 31)),
+      to: apiInstant(new Date(2026, 1, 3)),
+    });
+    expect(pickedRange(new Date(2026, 11, 30), new Date(2027, 0, 2))).toEqual({
+      from: apiInstant(new Date(2026, 11, 30)),
+      to: apiInstant(new Date(2027, 0, 3)),
+    });
+  });
+
+  it("keeps the picker's time of day out of the range", () => {
+    expect(pickedRange(new Date(2026, 8, 1, 14, 45), new Date(2026, 8, 30, 23, 59))).toEqual(
+      pickedRange(new Date(2026, 8, 1), new Date(2026, 8, 30)),
+    );
+  });
+
+  it("shows a preset's days in the picker, the last day included", () => {
+    const now = new Date(2026, 9, 15, 12, 30);
+    const days = pickerDays({ ...presetRange("last90Days", now) });
+    expect(days).toEqual([new Date(2026, 6, 18), new Date(2026, 9, 15)]);
+  });
+
+  it("shows nothing when the search has no range", () => {
+    expect(pickerDays({})).toBeUndefined();
+  });
+
+  it("round-trips a picked range through the picker's days", () => {
+    const range = pickedRange(new Date(2026, 8, 1), new Date(2026, 8, 30));
+    expect(pickerDays(range)).toEqual([new Date(2026, 8, 1), new Date(2026, 8, 30)]);
+  });
+
+  it("holds the Santiago DST midnight: the day the clocks jump has no 00:00, so the day starts at 01:00", () => {
+    // America/Santiago springs forward on 2026-09-06 at midnight (vitest pins the zone). The local Date
+    // constructor resolves that day's start to 01:00, and the range keeps it, as the tz rule decides the days.
+    const from = new Date(2026, 8, 6);
+    expect(from.getHours()).toBe(1);
+    expect(pickedRange(from, new Date(2026, 8, 7))).toEqual({
+      from: apiInstant(new Date(2026, 8, 6, 1)),
+      to: apiInstant(new Date(2026, 8, 8)),
+    });
   });
 });
 

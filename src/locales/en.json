@@ -9,6 +9,8 @@
     "retry": "Try again",
     "somethingWrong": "Something went wrong",
     "close": "Close",
+    "pwaUpdate": "A new version is ready.",
+    "pwaReload": "Reload",
     "notCounting": "Not counting: {{names}}",
     "notCountingMore_one": "{{names}} and {{count}} more",
     "notCountingMore_other": "{{names}} and {{count}} more"

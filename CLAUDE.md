@@ -39,6 +39,7 @@ The frontend is hosted on Netlify at `https://billetera.william-vegas.com`.
 - `VITE_BACKEND_ENDPOINT=https://api-billetera.william-vegas.com` is set in Netlify's environment variables. Without it the build fails on Netlify (`vite.config.ts` checks this).
 - The site and the API must be on the same site (both under `william-vegas.com`), because of the session cookie and the backend's origin check. The backend's `CORS_ALLOWED_ORIGINS` must include `https://billetera.william-vegas.com`.
 - `.github/workflows/ci.yml` runs the API type check, lint, tests and build on pushes and PRs to `main`.
+- The site is an installable PWA (specs/2026-12-12-pwa-shell): `vite-plugin-pwa` in `vite.config.ts` emits `sw.js` + `manifest.webmanifest` in the build; the worker precaches the app shell and the Google fonts, never the API. Updates are prompt-style: the `PwaUpdatePrompt` banner offers a reload. `netlify.toml` serves `sw.js` and `manifest.webmanifest` with `Cache-Control: no-cache`, so an installed app never latches onto a stale worker.
 
 HTTPS uses a custom Let's Encrypt certificate, issued on the VPS with certbot DNS-01 and uploaded to Netlify by hand. It expires on 2027-02-05, so renew it by hand before then:
 

@@ -5,6 +5,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { ToastContainer } from "react-toastify";
 import { MantineProvider } from "@mantine/core";
 import { theme } from "../theme";
+import { PwaUpdatePrompt } from "./PwaUpdatePrompt";
 import "react-toastify/dist/ReactToastify.css";
 import "@mantine/core/styles.css";
 
@@ -16,6 +17,7 @@ export function RootLayout() {
       <MantineProvider theme={theme} forceColorScheme="dark">
         <Outlet />
         <ToastContainer theme="dark" />
+        <PwaUpdatePrompt />
       </MantineProvider>
       {import.meta.env.DEV && (
         <>

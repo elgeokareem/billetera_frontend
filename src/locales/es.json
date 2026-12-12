@@ -9,6 +9,8 @@
     "retry": "Reintentar",
     "somethingWrong": "Algo salió mal",
     "close": "Cerrar",
+    "pwaUpdate": "Hay una nueva versión lista.",
+    "pwaReload": "Recargar",
     "notCounting": "Sin contar: {{names}}",
     "notCountingMore_one": "{{names}} y {{count}} más",
     "notCountingMore_other": "{{names}} y {{count}} más"

@@ -12,3 +12,15 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# The service worker and the manifest must never be served stale: a cached sw.js
+# can keep an installed app on an old shell (specs/2026-12-12-pwa-shell).
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache"

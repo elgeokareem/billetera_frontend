@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { defineConfig, loadEnv } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
 import react from "@vitejs/plugin-react-swc";
 import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
 
@@ -26,7 +27,66 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-    plugins: [TanStackRouterVite(), react()],
+    plugins: [
+      TanStackRouterVite(),
+      react(),
+      // The installable shell (specs/2026-12-12-pwa-shell). generateSW precaches the app shell
+      // and the fonts; the API origin has no runtimeCaching rule, so its requests stay
+      // network-only and no money data is ever kept offline. registerType "prompt" leaves the
+      // running version alone until the banner's reload activates the waiting worker.
+      VitePWA({
+        registerType: "prompt",
+        includeAssets: ["favicon.svg", "favicon-32.png", "apple-touch-icon.png"],
+        manifest: {
+          name: "Billetera",
+          short_name: "Billetera",
+          description: "Track your Binance balances and spending in USD.",
+          lang: "en",
+          start_url: "/",
+          scope: "/",
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#0F2A26",
+          theme_color: "#0F2A26",
+          icons: [
+            { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+            { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+            {
+              src: "/icons/icon-maskable-192.png",
+              sizes: "192x192",
+              type: "image/png",
+              purpose: "maskable",
+            },
+            {
+              src: "/icons/icon-maskable-512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "maskable",
+            },
+          ],
+        },
+        workbox: {
+          // A deep link opened offline resolves to the shell, like Netlify's SPA rewrite does online.
+          navigateFallback: "/index.html",
+          // Fonts are immutable and carry no data, so the offline shell keeps its typefaces.
+          runtimeCaching: [
+            {
+              urlPattern: ({ url }) => url.hostname === "fonts.googleapis.com",
+              handler: "StaleWhileRevalidate",
+              options: { cacheName: "google-fonts-stylesheets" },
+            },
+            {
+              urlPattern: ({ url }) => url.hostname === "fonts.gstatic.com",
+              handler: "CacheFirst",
+              options: {
+                cacheName: "google-fonts-assets",
+                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              },
+            },
+          ],
+        },
+      }),
+    ],
     // Tests run in one fixed zone, so every run is the same on every machine (Chart Time Axis B12). Santiago has DST changes at
     // midnight, the hardest case for the time axis. forks, not threads: TZ only takes effect in a new process.
     test: { env: { TZ: "America/Santiago" }, pool: "forks" },

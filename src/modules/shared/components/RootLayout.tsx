@@ -6,6 +6,7 @@ import { ToastContainer } from "react-toastify";
 import { MantineProvider } from "@mantine/core";
 import { theme } from "../theme";
 import { PwaUpdatePrompt } from "./PwaUpdatePrompt";
+import { InstallBanner } from "./InstallBanner";
 import "react-toastify/dist/ReactToastify.css";
 import "@mantine/core/styles.css";
 
@@ -18,6 +19,7 @@ export function RootLayout() {
         <Outlet />
         <ToastContainer theme="dark" />
         <PwaUpdatePrompt />
+        <InstallBanner />
       </MantineProvider>
       {import.meta.env.DEV && (
         <>

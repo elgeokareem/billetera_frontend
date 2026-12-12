@@ -9,6 +9,8 @@
     "retry": "Try again",
     "somethingWrong": "Something went wrong",
     "close": "Close",
+    "installTitle": "Install Billetera",
+    "installAction": "Install",
     "pwaUpdate": "A new version is ready.",
     "pwaReload": "Reload",
     "notCounting": "Not counting: {{names}}",

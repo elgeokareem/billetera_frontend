@@ -36,3 +36,4 @@ See [ROADMAP.md](ROADMAP.md) for the overall plan.
 | [Movements Chart Zoom Back and Tooltip Order](2026-12-10-movements-chart-zoom-back/SPEC.md) ([plan](2026-12-10-movements-chart-zoom-back/PLAN.md)) | bugfix | built | Portfolio | 2026-12-10 |
 | [Username Accounts](2026-12-10-username-accounts/SPEC.md) ([plan](2026-12-10-username-accounts/PLAN.md)) | feature | built | Identity | 2026-12-10 |
 | [Delete Account](2026-12-10-delete-account/SPEC.md) ([plan](2026-12-10-delete-account/PLAN.md)) | feature | built | Identity | 2026-12-10 |
+| [Connect Binance Guide](2026-12-11-connect-binance-guide/SPEC.md) ([plan](2026-12-11-connect-binance-guide/PLAN.md)) | feature | built | Identity | 2026-12-11 |

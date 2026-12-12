@@ -59,6 +59,14 @@
       "step1": "En tu cuenta de Binance, abre la gestión de API y crea una clave nueva.",
       "step2": "Activa solo el permiso de lectura: deja desactivados el trading, los retiros y las transferencias.",
       "step3": "Pega abajo la clave de API y el secreto.",
+      "openBinance": "Abrir la gestión de API de Binance",
+      "mock": {
+        "title": "Gestión de API",
+        "create": "Crear API",
+        "read": "Activar lectura",
+        "apiKey": "Clave de API",
+        "secret": "Secreto"
+      },
       "submit": "Conectar",
       "checking": "Comprobando la clave con Binance. Puede tardar unos segundos.",
       "fetchingTitle": "Obteniendo tus datos",

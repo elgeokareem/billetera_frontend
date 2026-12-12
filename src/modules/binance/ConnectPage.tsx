@@ -1,14 +1,22 @@
-import { Button, Group, Loader, Stack, Text } from "@mantine/core";
+import { Box, Button, Group, Loader, Stack, Text } from "@mantine/core";
+import {
+  IconClipboardText,
+  IconExternalLink,
+  IconKey,
+  IconToggleRight,
+} from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PublicLayout } from "../shared/components/PublicLayout";
 import { useLogout } from "../shared/session";
+import { ConnectIllustration } from "./ConnectIllustration";
 import { CredentialsForm } from "./CredentialsForm";
 import { useSyncBinanceData } from "./hooks";
+import { binanceApiManagementUrl } from "./links";
 
 export function ConnectPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const sync = useSyncBinanceData();
   const logout = useLogout();
@@ -39,22 +47,43 @@ export function ConnectPage() {
         </Stack>
       ) : (
         <>
+          <Box mb="lg">
+            <ConnectIllustration />
+          </Box>
           <Text fw={600}>{t("binance.connect.stepsTitle")}</Text>
-          {/* Numbered by hand: app.css removes list markers from every li. */}
-          <Stack gap="xs" mt="sm" mb="xl">
+          {/* Numbered by hand: app.css removes list markers from every li. The icons repeat the callouts' actions. */}
+          <Stack gap="xs" mt="sm" mb="md">
             {[
-              t("binance.connect.step1"),
-              t("binance.connect.step2"),
-              t("binance.connect.step3"),
-            ].map((step, index) => (
-              <Group key={step} gap="sm" wrap="nowrap" align="flex-start">
+              { Icon: IconKey, text: t("binance.connect.step1") },
+              { Icon: IconToggleRight, text: t("binance.connect.step2") },
+              { Icon: IconClipboardText, text: t("binance.connect.step3") },
+            ].map(({ Icon, text }, index) => (
+              <Group key={text} gap="xs" wrap="nowrap" align="flex-start">
                 <Text fw={700} c="accent" size="sm" w={16} ta="right">
                   {index + 1}
                 </Text>
-                <Text size="sm">{step}</Text>
+                <Icon
+                  size={18}
+                  color="var(--mantine-color-accent-6)"
+                  aria-hidden
+                  style={{ flex: "0 0 auto", marginTop: 1 }}
+                />
+                <Text size="sm">{text}</Text>
               </Group>
             ))}
           </Stack>
+          <Button
+            component="a"
+            href={binanceApiManagementUrl(i18n.language)}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="default"
+            fullWidth
+            leftSection={<IconExternalLink size={18} aria-hidden />}
+            mb="xl"
+          >
+            {t("binance.connect.openBinance")}
+          </Button>
           <CredentialsForm
             submitLabel={t("binance.connect.submit")}
             onSaved={handleSaved}

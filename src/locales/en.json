@@ -59,6 +59,14 @@
       "step1": "In your Binance account, open API Management and create a new API key.",
       "step2": "Turn on Enable Reading, and leave trading, withdrawals and transfers off.",
       "step3": "Paste the API key and the secret below.",
+      "openBinance": "Open Binance API Management",
+      "mock": {
+        "title": "API Management",
+        "create": "Create API",
+        "read": "Enable Reading",
+        "apiKey": "API key",
+        "secret": "Secret"
+      },
       "submit": "Connect",
       "checking": "Checking the key with Binance. This can take a few seconds.",
       "fetchingTitle": "Fetching your data",

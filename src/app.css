@@ -64,7 +64,7 @@ a {
 
 .language-switch button[aria-pressed="true"] {
   background: var(--mantine-color-accent-6);
-  color: #16270c;
+  color: var(--mantine-color-ink-0);
   font-weight: 600;
 }
 

@@ -15,6 +15,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConnectionCard } from "../binance/ConnectionCard";
 import { getApiErrorKey } from "../shared/api-errors";
+import { SchemePicker } from "../shared/components/SchemePicker";
 import { useLogout } from "../shared/session";
 import { useDeleteAccount } from "./hooks";
 
@@ -41,6 +42,12 @@ export function SettingsPage() {
       <Title order={1}>{t("nav.settings")}</Title>
       <Stack gap="lg" mt="xl" maw={640}>
         <ConnectionCard />
+        <Paper bg="dark.6" radius="lg" p="xl">
+          <Title order={2} size="h3">
+            {t("settings.schemeTitle")}
+          </Title>
+          <SchemePicker />
+        </Paper>
         <Paper bg="dark.6" radius="lg" p="xl">
           <Title order={2} size="h3">
             {t("settings.accountTitle")}

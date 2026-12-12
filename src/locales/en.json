@@ -516,6 +516,7 @@
   },
   "settings": {
     "accountTitle": "Account",
+    "schemeTitle": "Theme",
     "deleteAccount": {
       "action": "Delete account",
       "title": "Delete your account?",
@@ -790,5 +791,12 @@
     "footer": {
       "affiliation": "Billetera is an independent project and isn't affiliated with Binance."
     }
+  },
+  "themes": {
+    "forest": "Forest",
+    "ocean": "Ocean",
+    "grape": "Grape",
+    "amber": "Amber",
+    "graphite": "Graphite"
   }
 }

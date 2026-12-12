@@ -55,7 +55,7 @@ export function CredentialsForm({ submitLabel, onSaved }: CredentialsFormProps) 
       />
       <PasswordInput
         label={t("binance.form.apiSecret")}
-        autoComplete="off"
+        autoComplete="new-password"
         mt="md"
         disabled={save.isPending}
         visible={showSecret}

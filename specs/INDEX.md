@@ -38,3 +38,4 @@ See [ROADMAP.md](ROADMAP.md) for the overall plan.
 | [Delete Account](2026-12-10-delete-account/SPEC.md) ([plan](2026-12-10-delete-account/PLAN.md)) | feature | built | Identity | 2026-12-10 |
 | [Connect Binance Guide](2026-12-11-connect-binance-guide/SPEC.md) ([plan](2026-12-11-connect-binance-guide/PLAN.md)) | feature | built | Identity | 2026-12-11 |
 | [Connect Binance Walkthrough](2026-12-12-connect-binance-walkthrough/SPEC.md) ([plan](2026-12-12-connect-binance-walkthrough/PLAN.md)) | feature | built | Identity | 2026-12-12 |
+| [Connect Credentials Autofill](2026-12-12-connect-credentials-autofill/SPEC.md) ([plan](2026-12-12-connect-credentials-autofill/PLAN.md)) | bugfix | built | Identity | 2026-12-12 |

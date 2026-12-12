@@ -27,6 +27,7 @@
     "movements": "Movements",
     "assets": "Assets",
     "categories": "Categories and tags",
+    "planning": "Planning",
     "settings": "Settings"
   },
   "auth": {
@@ -168,6 +169,19 @@
       "removed": "Key removed. Your history is kept."
     }
   },
+  "planning": {
+    "title": "Planning",
+    "amount": "Budget amount",
+    "cycleDays": "Cycle (days)",
+    "cycleDaysHint": "Two weeks is 14 days",
+    "startsOn": "Starts on",
+    "save": "Save budget",
+    "remove": "Remove budget",
+    "saved": "Budget saved.",
+    "removed": "Budget removed.",
+    "amountInvalid": "Enter a positive amount with at most two decimals",
+    "cycleInvalid": "The cycle must be 1 to 365 days"
+  },
   "dashboard": {
     "queue": {
       "headline_one": "{{count}} movement needs a label",
@@ -244,6 +258,14 @@
       "notPriced_other": "{{count}} movements not priced. The total is incomplete.",
       "unconfirmed_one": "Includes {{count}} unconfirmed card spend.",
       "unconfirmed_other": "Includes {{count}} unconfirmed card spends."
+    },
+    "budget": {
+      "title": "Budget",
+      "daily": "Today",
+      "cycle": "Cycle",
+      "daysLeft_one": "{{count}} day left",
+      "daysLeft_other": "{{count}} days left",
+      "startsFuture": "Starts {{date}}"
     },
     "holdings": {
       "title": "Holdings",

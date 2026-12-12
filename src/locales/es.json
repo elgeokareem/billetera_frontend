@@ -27,6 +27,7 @@
     "movements": "Movimientos",
     "assets": "Activos",
     "categories": "Categorías y tags",
+    "planning": "Planificación",
     "settings": "Ajustes"
   },
   "auth": {
@@ -168,6 +169,19 @@
       "removed": "Clave quitada. Tu historial se conserva."
     }
   },
+  "planning": {
+    "title": "Planificación",
+    "amount": "Monto del presupuesto",
+    "cycleDays": "Ciclo (días)",
+    "cycleDaysHint": "Dos semanas son 14 días",
+    "startsOn": "Empieza el",
+    "save": "Guardar presupuesto",
+    "remove": "Quitar presupuesto",
+    "saved": "Presupuesto guardado.",
+    "removed": "Presupuesto quitado.",
+    "amountInvalid": "Ingresa un monto positivo con a lo más dos decimales",
+    "cycleInvalid": "El ciclo debe ser de 1 a 365 días"
+  },
   "dashboard": {
     "queue": {
       "headline_one": "{{count}} movimiento necesita una etiqueta",
@@ -244,6 +258,14 @@
       "notPriced_other": "{{count}} movimientos sin precio. El total está incompleto.",
       "unconfirmed_one": "Incluye {{count}} gasto con tarjeta sin confirmar.",
       "unconfirmed_other": "Incluye {{count}} gastos con tarjeta sin confirmar."
+    },
+    "budget": {
+      "title": "Presupuesto",
+      "daily": "Hoy",
+      "cycle": "Ciclo",
+      "daysLeft_one": "Queda {{count}} día",
+      "daysLeft_other": "Quedan {{count}} días",
+      "startsFuture": "Empieza el {{date}}"
     },
     "holdings": {
       "title": "Tenencias",

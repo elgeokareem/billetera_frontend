@@ -17,6 +17,7 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppMovementsRouteImport } from './routes/_app/movements'
+import { Route as AppPlanningRouteImport } from './routes/_app/planning'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppAssetsIndexRouteImport } from './routes/_app/assets/index'
 import { Route as AppAssetsAssetRouteImport } from './routes/_app/assets/$asset'
@@ -60,6 +61,11 @@ const AppMovementsRoute = AppMovementsRouteImport.update({
   path: '/movements',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPlanningRoute = AppPlanningRouteImport.update({
+  id: '/planning',
+  path: '/planning',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/categories': typeof AppCategoriesRoute
   '/dashboard': typeof AppDashboardRoute
   '/movements': typeof AppMovementsRoute
+  '/planning': typeof AppPlanningRoute
   '/settings': typeof AppSettingsRoute
   '/assets/$asset': typeof AppAssetsAssetRoute
   '/assets/': typeof AppAssetsIndexRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/categories': typeof AppCategoriesRoute
   '/dashboard': typeof AppDashboardRoute
   '/movements': typeof AppMovementsRoute
+  '/planning': typeof AppPlanningRoute
   '/settings': typeof AppSettingsRoute
   '/assets/$asset': typeof AppAssetsAssetRoute
   '/assets': typeof AppAssetsIndexRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/_app/categories': typeof AppCategoriesRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/movements': typeof AppMovementsRoute
+  '/_app/planning': typeof AppPlanningRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/assets/$asset': typeof AppAssetsAssetRoute
   '/_app/assets/': typeof AppAssetsIndexRoute
@@ -124,6 +133,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/dashboard'
     | '/movements'
+    | '/planning'
     | '/settings'
     | '/assets/$asset'
     | '/assets/'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/dashboard'
     | '/movements'
+    | '/planning'
     | '/settings'
     | '/assets/$asset'
     | '/assets'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/_app/categories'
     | '/_app/dashboard'
     | '/_app/movements'
+    | '/_app/planning'
     | '/_app/settings'
     | '/_app/assets/$asset'
     | '/_app/assets/'
@@ -220,6 +232,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMovementsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/planning': {
+      id: '/_app/planning'
+      path: '/planning'
+      fullPath: '/planning'
+      preLoaderRoute: typeof AppPlanningRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings': {
       id: '/_app/settings'
       path: '/settings'
@@ -248,6 +267,7 @@ interface AppRouteChildren {
   AppCategoriesRoute: typeof AppCategoriesRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppMovementsRoute: typeof AppMovementsRoute
+  AppPlanningRoute: typeof AppPlanningRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppAssetsAssetRoute: typeof AppAssetsAssetRoute
   AppAssetsIndexRoute: typeof AppAssetsIndexRoute
@@ -257,6 +277,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCategoriesRoute: AppCategoriesRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppMovementsRoute: AppMovementsRoute,
+  AppPlanningRoute: AppPlanningRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppAssetsAssetRoute: AppAssetsAssetRoute,
   AppAssetsIndexRoute: AppAssetsIndexRoute,

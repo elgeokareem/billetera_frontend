@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { to: "/movements", labelKey: "nav.movements" },
   { to: "/assets", labelKey: "nav.assets" },
   { to: "/categories", labelKey: "nav.categories" },
+  { to: "/planning", labelKey: "nav.planning" },
   { to: "/settings", labelKey: "nav.settings" },
 ] as const;
 

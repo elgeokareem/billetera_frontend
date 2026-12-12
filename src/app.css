@@ -117,6 +117,7 @@ a {
 .dash__balance,
 .dash__history,
 .dash__recent,
+.dash__budget,
 .dash__spending,
 .dash__holdings {
   min-width: 0;
@@ -138,12 +139,16 @@ a {
   order: 4;
 }
 
-.dash__spending {
+.dash__budget {
   order: 5;
 }
 
-.dash__holdings {
+.dash__spending {
   order: 6;
+}
+
+.dash__holdings {
+  order: 7;
 }
 
 .dash__card {
@@ -222,6 +227,7 @@ a {
   .dash__balance,
   .dash__history,
   .dash__recent,
+  .dash__budget,
   .dash__spending,
   .dash__holdings {
     order: 0;

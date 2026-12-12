@@ -43,4 +43,5 @@ See [ROADMAP.md](ROADMAP.md) for the overall plan.
 | [Movements Custom Range](2026-12-12-movements-custom-range/SPEC.md) ([plan](2026-12-12-movements-custom-range/PLAN.md)) | feature | built, browser check pending | Portfolio | 2026-12-12 |
 | [VPS Hosting](2026-12-12-vps-hosting/SPEC.md) ([plan](2026-12-12-vps-hosting/PLAN.md)) | refactor | built, DNS flip pending | Platform | 2026-12-12 |
 | [Install Banner](2026-12-12-install-banner/SPEC.md) ([plan](2026-12-12-install-banner/PLAN.md)) | feature | built, browser check pending | Platform | 2026-12-12 |
+| [Spending Budget](2026-12-12-spending-budget/SPEC.md) ([plan](2026-12-12-spending-budget/PLAN.md)) | feature | built, browser check pending | Portfolio | 2026-12-12 |
 | [Theme Schemes](2026-12-12-theme-schemes/SPEC.md) ([plan](2026-12-12-theme-schemes/PLAN.md)) | feature | built, browser check pending | Platform | 2026-12-12 |

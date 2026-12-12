@@ -4,6 +4,7 @@ import { browserTimeZone } from "../shared/dateRange";
 import { useLatestSnapshot } from "../snapshots/hooks";
 import { BalanceCard } from "./BalanceCard";
 import { BalanceHistoryCard } from "./BalanceHistoryCard";
+import { BudgetCard } from "./BudgetCard";
 import { chartPlacement, type ChartPlacement } from "./chartPlacement";
 import { HoldingsCard } from "./HoldingsCard";
 import { LabelQueue } from "./LabelQueue";
@@ -53,6 +54,7 @@ export function DashboardPage() {
         <section className="dash__queue">
           <LabelQueue now={now} timeZone={timeZone} />
         </section>
+        <BudgetCard now={now} timeZone={timeZone} />
         <div className="dash__pair">
           <section className="dash__card dash__spending">
             <SpendingCard now={now} timeZone={timeZone} />

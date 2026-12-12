@@ -192,6 +192,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the spending budget
+         * @description The user's budget. A user with none gets 404. The frontend computes the cycle from started_at and cycle_days; the backend only stores the row.
+         */
+        get: operations["budget.get"];
+        /**
+         * Save the spending budget
+         * @description Creates the user's budget or replaces it whole. The amount is a decimal string above 0 with at most two decimals and at most ten digits before the point, the cycle is 1 to 365 days, and started_at is an RFC 3339 time. A request that authenticates with the access_token cookie must come from an allowed origin.
+         */
+        put: operations["budget.save"];
+        post?: never;
+        /**
+         * Delete the spending budget
+         * @description Removes the user's budget. A request that authenticates with the access_token cookie must come from an allowed origin.
+         */
+        delete: operations["budget.delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/categories": {
         parameters: {
             query?: never;
@@ -608,6 +636,34 @@ export interface components {
             unpriced_count: number;
             /** @enum {string} */
             wallet_type: "spot" | "funding";
+        };
+        "budget.BudgetEnvelope": {
+            budget: components["schemas"]["budget.BudgetResponse"];
+        };
+        "budget.BudgetResponse": {
+            /** Format: decimal */
+            amount: string;
+            /** Format: date-time */
+            created_at: string;
+            cycle_days: number;
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        "budget.RemoveResponse": {
+            message: string;
+        };
+        "budget.UpdateBudgetRequest": {
+            /** @example 200.00 */
+            amount: string;
+            /** @example 14 */
+            cycle_days: number;
+            /**
+             * Format: date-time
+             * @example 2026-12-01T03:00:00Z
+             */
+            started_at: string;
         };
         "categories.CategoryEnvelope": {
             category: components["schemas"]["categories.CategoryResponse"];
@@ -1572,6 +1628,179 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["binance.BinanceErrorResponse"];
+                };
+            };
+        };
+    };
+    "budget.get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["budget.BudgetEnvelope"];
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+            /** @description Origin not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+            /** @description The user has no budget */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+            /** @description Server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+        };
+    };
+    "budget.save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The amount, the cycle and the start */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["budget.UpdateBudgetRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["budget.BudgetEnvelope"];
+                };
+            };
+            /** @description The amount, the cycle or the start is invalid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+            /** @description Origin not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+            /** @description Server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+        };
+    };
+    "budget.delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["budget.RemoveResponse"];
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+            /** @description Origin not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+            /** @description The user has no budget */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
+                };
+            };
+            /** @description Server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.ErrorResponse"];
                 };
             };
         };

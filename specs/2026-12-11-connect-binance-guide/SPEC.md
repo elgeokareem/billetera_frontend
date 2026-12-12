@@ -12,6 +12,9 @@ sdd_version: 7.3.0
 
 # Connect Binance Guide
 
+> Superseded by [Connect Binance Walkthrough](../2026-12-12-connect-binance-walkthrough/SPEC.md). The single
+> illustration described here was replaced by the five-step accordion.
+
 ## Problem
 
 The Connect Binance page (`src/modules/binance/ConnectPage.tsx`) explains the three actions as text only. A first-time

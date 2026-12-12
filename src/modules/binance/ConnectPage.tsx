@@ -1,16 +1,11 @@
-import { Box, Button, Group, Loader, Stack, Text } from "@mantine/core";
-import {
-  IconClipboardText,
-  IconExternalLink,
-  IconKey,
-  IconToggleRight,
-} from "@tabler/icons-react";
+import { Button, Group, Loader, Stack, Text } from "@mantine/core";
+import { IconExternalLink } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PublicLayout } from "../shared/components/PublicLayout";
 import { useLogout } from "../shared/session";
-import { ConnectIllustration } from "./ConnectIllustration";
+import { ConnectWalkthrough } from "./ConnectWalkthrough";
 import { CredentialsForm } from "./CredentialsForm";
 import { useSyncBinanceData } from "./hooks";
 import { binanceApiManagementUrl } from "./links";
@@ -47,31 +42,7 @@ export function ConnectPage() {
         </Stack>
       ) : (
         <>
-          <Box mb="lg">
-            <ConnectIllustration />
-          </Box>
-          <Text fw={600}>{t("binance.connect.stepsTitle")}</Text>
-          {/* Numbered by hand: app.css removes list markers from every li. The icons repeat the callouts' actions. */}
-          <Stack gap="xs" mt="sm" mb="md">
-            {[
-              { Icon: IconKey, text: t("binance.connect.step1") },
-              { Icon: IconToggleRight, text: t("binance.connect.step2") },
-              { Icon: IconClipboardText, text: t("binance.connect.step3") },
-            ].map(({ Icon, text }, index) => (
-              <Group key={text} gap="xs" wrap="nowrap" align="flex-start">
-                <Text fw={700} c="accent" size="sm" w={16} ta="right">
-                  {index + 1}
-                </Text>
-                <Icon
-                  size={18}
-                  color="var(--mantine-color-accent-6)"
-                  aria-hidden
-                  style={{ flex: "0 0 auto", marginTop: 1 }}
-                />
-                <Text size="sm">{text}</Text>
-              </Group>
-            ))}
-          </Stack>
+          <ConnectWalkthrough />
           <Button
             component="a"
             href={binanceApiManagementUrl(i18n.language)}

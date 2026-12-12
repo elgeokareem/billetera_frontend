@@ -56,16 +56,51 @@
       "title": "Connect Binance",
       "subtitle": "Billetera reads your balances and movements with a read-only Binance key.",
       "stepsTitle": "Create a read-only key in Binance",
-      "step1": "In your Binance account, open API Management and create a new API key.",
-      "step2": "Turn on Enable Reading, and leave trading, withdrawals and transfers off.",
-      "step3": "Paste the API key and the secret below.",
+      "step1": {
+        "title": "Open your profile menu",
+        "body": "Log in to Binance and click your profile icon in the top-right corner."
+      },
+      "step2": {
+        "title": "Go to API Management",
+        "body": "Choose API Management. On some accounts it's under Account."
+      },
+      "step3": {
+        "title": "Create an API key",
+        "body": "Click Create API and choose System generated."
+      },
+      "step4": {
+        "title": "Turn on only reading",
+        "body": "Under API restrictions, turn on Enable Reading and leave every other permission off."
+      },
+      "step5": {
+        "title": "Copy the key and secret",
+        "body": "Copy the API Key and Secret Key, then paste them below. Binance shows the secret only once."
+      },
       "openBinance": "Open Binance API Management",
       "mock": {
-        "title": "API Management",
-        "create": "Create API",
-        "read": "Enable Reading",
-        "apiKey": "API key",
-        "secret": "Secret"
+        "account": "Account",
+        "apiManagement": "API Management",
+        "orders": "Orders",
+        "wallet": "Wallet",
+        "createApi": "Create API",
+        "created": "Created",
+        "apiKeyLabel": "API key label",
+        "systemGenerated": "System generated",
+        "systemGeneratedHint": "Recommended",
+        "selfGenerated": "Self-generated",
+        "next": "Next",
+        "restrictions": "API restrictions",
+        "enableReading": "Enable Reading",
+        "spotMargin": "Enable Spot & Margin Trading",
+        "marginLoan": "Enable Margin Loan",
+        "futures": "Enable Futures",
+        "withdrawals": "Enable Withdrawals",
+        "universalTransfer": "Permits Universal Transfer",
+        "ipRestrictions": "IP access restrictions",
+        "unrestricted": "Unrestricted",
+        "restrictIp": "Restrict access to trusted IPs only",
+        "apiKey": "API Key",
+        "secretKey": "Secret Key"
       },
       "submit": "Connect",
       "checking": "Checking the key with Binance. This can take a few seconds.",

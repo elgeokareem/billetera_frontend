@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the single Connect Binance illustration with a five-step accordion that shows the Binance navigation
+**Goal:** Replace the single Connect Binance illustration with a six-step accordion that shows the Binance navigation
 with partial mock screens.
 
 **Architecture:** `ConnectMocks.tsx` holds five decorative SVG mocks and a shared frame. `ConnectWalkthrough.tsx` renders
@@ -41,11 +41,14 @@ the steps title and the Mantine accordion. `ConnectPage.tsx` keeps the direct li
 - Delete: `src/modules/binance/ConnectIllustration.tsx`
 
 **Interfaces:**
-- Produces: `ProfileMenuMock`, `ApiManagementMock`, `CreateApiMock`, `RestrictionsMock`, `KeysMock`.
+- Produces: `ProfileMenuMock`, `AccountMenuMock`, `ApiManagementMock`, `CreateApiMock`, `RestrictionsMock`, `KeysMock`.
 
 - [x] **Step 1: Build the shared `MockFrame`** as a 300px-wide inline SVG with the dark card, border and `aria-hidden`.
-- [x] **Step 2: Draw the five mocks** with the gold `#F0B90B` accent and app colours:
-  - `ProfileMenuMock`: top bar, gold profile ring, dropdown with Account / API Management (highlighted) / Orders / Wallet.
+- [x] **Step 2: Draw the six mocks** with the gold `#F0B90B` accent and app colours:
+  - `ProfileMenuMock`: top bar, gold profile ring, user header, dropdown with Dashboard / Assets / Orders / Account
+    (highlighted) / Referral / Settings / Log Out.
+  - `AccountMenuMock`: the Account sidebar with Dashboard / Assets / Orders / Referral / Account (expanded) /
+    Identification / Security / Payment / API Management (highlighted) / Account Statement, plus the page header.
   - `ApiManagementMock`: header, ringed gold Create API button, partial key list.
   - `CreateApiMock`: title, API key label field, System generated selected, Self-generated, Next.
   - `RestrictionsMock`: header, six permission checkboxes (only Enable Reading checked), IP access restrictions with
@@ -61,17 +64,16 @@ the steps title and the Mantine accordion. `ConnectPage.tsx` keeps the direct li
 
 - [x] **Step 1: Build the accordion**:
   - `Accordion variant="separated" radius="md" defaultValue="step-1"`.
-  - Five items; each control shows the number, a Tabler icon and the step title; each panel shows the body and `<Mock />`.
-  - The step icons: `IconUserCircle`, `IconApi`, `IconPlus`, `IconToggleRight`, `IconKey`.
+  - Six items; each control shows the number, a Tabler icon and the step title; each panel shows the body and `<Mock />`.
+  - The step icons: `IconUserCircle`, `IconMenu2`, `IconPlus`, `IconKey`, `IconToggleRight`, `IconClipboardText`.
   - The accordion sits under the existing `stepsTitle` and above the direct link.
 - [x] **Step 2: Update `ConnectPage`** to render `<ConnectWalkthrough />` instead of the old illustration and steps list;
   keep the direct link button and the form.
 - [x] **Step 3: Update i18n**:
-  - `step1..5` become `{title, body}` objects with the five instructions.
-  - `mock.account`, `apiManagement`, `orders`, `wallet`, `createApi`, `created`, `apiKeyLabel`, `systemGenerated`,
-    `systemGeneratedHint`, `selfGenerated`, `next`, `restrictions`, `enableReading`, `spotMargin`, `marginLoan`,
-    `futures`, `withdrawals`, `universalTransfer`, `ipRestrictions`, `unrestricted`, `restrictIp`, `apiKey`, `secretKey`.
-  - Remove the old single-illustration `mock.title`, `mock.create`, `mock.read`, `mock.apiKey`, `mock.secret`.
+  - `step1..6` become `{title, body}` objects with the six instructions: profile menu, Account, API Management,
+    Create API, System generated, restrictions, keys.
+  - `mock.dashboard`, `assets`, `referral`, `settings`, `identification`, `security`, `payment`, `accountStatement`,
+    `regularUser`, `verified`, plus the existing menu, dialog, permission, IP and key labels. Remove the old `wallet`.
   - English and Spanish.
 - [x] **Step 4: Remove `ConnectIllustration.tsx`** and any import of it.
 

@@ -1,13 +1,15 @@
 import { Accordion, Box, Group, Stack, Text } from "@mantine/core";
 import {
-  IconApi,
+  IconClipboardText,
   IconKey,
+  IconMenu2,
   IconPlus,
   IconToggleRight,
   IconUserCircle,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import {
+  AccountMenuMock,
   ApiManagementMock,
   CreateApiMock,
   KeysMock,
@@ -15,7 +17,7 @@ import {
   RestrictionsMock,
 } from "./ConnectMocks";
 
-/** The five-step Binance walkthrough, one mock screen per step. */
+/** The six-step Binance walkthrough, one mock screen per step. */
 export function ConnectWalkthrough() {
   const { t } = useTranslation();
   const steps = [
@@ -26,27 +28,33 @@ export function ConnectWalkthrough() {
       Mock: ProfileMenuMock,
     },
     {
-      icon: IconApi,
+      icon: IconMenu2,
       title: t("binance.connect.step2.title"),
       body: t("binance.connect.step2.body"),
-      Mock: ApiManagementMock,
+      Mock: AccountMenuMock,
     },
     {
       icon: IconPlus,
       title: t("binance.connect.step3.title"),
       body: t("binance.connect.step3.body"),
+      Mock: ApiManagementMock,
+    },
+    {
+      icon: IconKey,
+      title: t("binance.connect.step4.title"),
+      body: t("binance.connect.step4.body"),
       Mock: CreateApiMock,
     },
     {
       icon: IconToggleRight,
-      title: t("binance.connect.step4.title"),
-      body: t("binance.connect.step4.body"),
+      title: t("binance.connect.step5.title"),
+      body: t("binance.connect.step5.body"),
       Mock: RestrictionsMock,
     },
     {
-      icon: IconKey,
-      title: t("binance.connect.step5.title"),
-      body: t("binance.connect.step5.body"),
+      icon: IconClipboardText,
+      title: t("binance.connect.step6.title"),
+      body: t("binance.connect.step6.body"),
       Mock: KeysMock,
     },
   ];

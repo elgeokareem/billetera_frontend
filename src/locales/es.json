@@ -57,31 +57,44 @@
       "subtitle": "Billetera lee tus saldos y movimientos con una clave de solo lectura de Binance.",
       "stepsTitle": "Crea una clave de solo lectura en Binance",
       "step1": {
-        "title": "Abre tu menú de perfil",
-        "body": "Inicia sesión en Binance y haz clic en el icono de tu perfil, arriba a la derecha."
+        "title": "Abre el menú de perfil",
+        "body": "Haz clic en el icono de tu perfil, arriba a la derecha, y elige Cuenta."
       },
       "step2": {
-        "title": "Entra en la gestión de API",
-        "body": "Elige Gestión de API. En algunas cuentas está dentro de Cuenta."
+        "title": "Haz clic en Gestión de API",
+        "body": "En el menú Cuenta, haz clic en Gestión de API."
       },
       "step3": {
         "title": "Crea una clave de API",
-        "body": "Haz clic en Crear API y elige Generada por el sistema."
+        "body": "Haz clic en Crear API, arriba a la derecha."
       },
       "step4": {
+        "title": "Elige Generada por el sistema",
+        "body": "Elige Generada por el sistema y continúa."
+      },
+      "step5": {
         "title": "Activa solo la lectura",
         "body": "En Restricciones de API, activa Habilitar lectura y deja los demás permisos desactivados."
       },
-      "step5": {
+      "step6": {
         "title": "Copia la clave y el secreto",
         "body": "Copia la Clave de API y la Clave secreta, y pégalas abajo. Binance muestra el secreto una sola vez."
       },
       "openBinance": "Abrir la gestión de API",
       "mock": {
         "account": "Cuenta",
-        "apiManagement": "Gestión de API",
+        "dashboard": "Panel",
+        "assets": "Activos",
         "orders": "Órdenes",
-        "wallet": "Billetera",
+        "referral": "Referidos",
+        "settings": "Configuración",
+        "identification": "Identificación",
+        "security": "Seguridad",
+        "payment": "Pago",
+        "accountStatement": "Estado de cuenta",
+        "apiManagement": "Gestión de API",
+        "regularUser": "Usuario regular",
+        "verified": "Verificado",
         "createApi": "Crear API",
         "created": "Creada",
         "apiKeyLabel": "Nombre de la clave",

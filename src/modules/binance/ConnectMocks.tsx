@@ -33,12 +33,21 @@ function BinanceMark({ x, y }: { x: number; y: number }) {
   return <path d={`M${x} ${y - 8}l8 8-8 8-8-8z`} fill={GOLD} />;
 }
 
-/** The profile menu in Binance's top bar, with API Management highlighted. */
+/** The profile menu in Binance's top bar, with Account highlighted. */
 export function ProfileMenuMock() {
   const { t } = useTranslation();
+  const rows = [
+    { key: "dashboard", label: t("binance.connect.mock.dashboard"), y: 104 },
+    { key: "assets", label: t("binance.connect.mock.assets"), y: 118 },
+    { key: "orders", label: t("binance.connect.mock.orders"), y: 132 },
+    { key: "account", label: t("binance.connect.mock.account"), y: 146, active: true },
+    { key: "referral", label: t("binance.connect.mock.referral"), y: 160 },
+    { key: "settings", label: t("binance.connect.mock.settings"), y: 174 },
+    { key: "logout", label: t("auth.logout"), y: 188 },
+  ];
 
   return (
-    <MockFrame height={150}>
+    <MockFrame height={200}>
       <BinanceMark x={18} y={22} />
       <rect x="32" y="16" width="58" height="8" rx="4" fill={DIM} opacity="0.5" />
       <rect x="98" y="16" width="40" height="8" rx="4" fill={BAR} opacity="0.6" />
@@ -48,20 +57,104 @@ export function ProfileMenuMock() {
       <path d="M266 27c1.2-2.8 3.4-4.2 6-4.2s4.8 1.4 6 4.2" fill={INK} />
       <circle cx="272" cy="22" r="13" fill="none" stroke={GOLD} strokeWidth="2" />
 
-      <rect x="166" y="40" width="118" height="96" rx="10" fill={SURFACE} stroke={BORDER} />
-      <text x="180" y="60" fill={DIM} fontSize="10" fontFamily="DM Sans, sans-serif">
-        {t("binance.connect.mock.account")}
+      <rect x="124" y="34" width="160" height="158" rx="10" fill={SURFACE} stroke={BORDER} />
+      <circle cx="142" cy="54" r="11" fill={GOLD} />
+      <circle cx="142" cy="51" r="3.4" fill={INK} />
+      <path d="M135 59c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8" fill={INK} />
+      <rect x="160" y="44" width="58" height="8" rx="4" fill={LIGHT} />
+      <rect x="160" y="58" width="42" height="6" rx="3" fill={DIM} opacity="0.7" />
+      <rect x="160" y="70" width="62" height="10" rx="5" fill={SURFACE} stroke={BORDER} />
+      <text x="163" y="78" fill={DIM} fontSize="7.5" fontFamily="DM Sans, sans-serif">
+        {t("binance.connect.mock.regularUser")}
       </text>
-      <rect x="174" y="68" width="102" height="26" rx="6" fill={GOLD_SURFACE} />
-      <text x="180" y="85" fill={GOLD} fontSize="10.5" fontWeight="600" fontFamily="DM Sans, sans-serif">
+      <rect x="226" y="70" width="40" height="10" rx="5" fill={SURFACE} stroke={BORDER} />
+      <text x="230" y="78" fill={DIM} fontSize="7.5" fontFamily="DM Sans, sans-serif">
+        {t("binance.connect.mock.verified")}
+      </text>
+      <line x1="134" y1="88" x2="274" y2="88" stroke={BORDER} />
+
+      {rows.map((row) => (
+        <g key={row.key}>
+          {row.active && (
+            <rect x="132" y={row.y - 10} width="144" height="18" rx="5" fill={GOLD_SURFACE} />
+          )}
+          <rect
+            x="136"
+            y={row.y - 4}
+            width="5"
+            height="5"
+            rx="1"
+            fill={row.active ? GOLD : DIM}
+            opacity={row.active ? 1 : 0.5}
+          />
+          <text
+            x="148"
+            y={row.y}
+            fill={row.active ? GOLD : DIM}
+            fontSize="9.5"
+            fontFamily="DM Sans, sans-serif"
+          >
+            {row.label}
+          </text>
+        </g>
+      ))}
+      <line x1="134" y1="181" x2="274" y2="181" stroke={BORDER} />
+    </MockFrame>
+  );
+}
+
+/** The Account page sidebar, with API Management highlighted. */
+export function AccountMenuMock() {
+  const { t } = useTranslation();
+  const items = [
+    { key: "dashboard", label: t("binance.connect.mock.dashboard"), y: 30 },
+    { key: "assets", label: t("binance.connect.mock.assets"), y: 44 },
+    { key: "orders", label: t("binance.connect.mock.orders"), y: 58 },
+    { key: "referral", label: t("binance.connect.mock.referral"), y: 72 },
+    { key: "account", label: t("binance.connect.mock.account"), y: 86, open: true },
+    { key: "identification", label: t("binance.connect.mock.identification"), y: 102, sub: true },
+    { key: "security", label: t("binance.connect.mock.security"), y: 116, sub: true },
+    { key: "payment", label: t("binance.connect.mock.payment"), y: 130, sub: true },
+    { key: "apiManagement", label: t("binance.connect.mock.apiManagement"), y: 144, sub: true, active: true },
+    { key: "accountStatement", label: t("binance.connect.mock.accountStatement"), y: 158, sub: true },
+  ];
+
+  return (
+    <MockFrame height={190}>
+      <rect x="8" y="8" width="108" height="174" rx="10" fill={SURFACE} stroke={BORDER} />
+      {items.map((item) => (
+        <g key={item.key}>
+          {item.active && (
+            <rect x="12" y={item.y - 10} width="100" height="16" rx="4" fill={GOLD_SURFACE} />
+          )}
+          <text
+            x={item.sub ? 26 : 16}
+            y={item.y}
+            fill={item.active ? GOLD : item.open ? LIGHT : DIM}
+            fontSize="8.5"
+            fontFamily="DM Sans, sans-serif"
+          >
+            {item.label}
+          </text>
+          {item.open && (
+            <path d="M102 88l4-4 4 4" fill="none" stroke={DIM} strokeWidth="1.3" strokeLinecap="round" />
+          )}
+        </g>
+      ))}
+
+      <text x="124" y="30" fill={LIGHT} fontSize="11" fontWeight="600" fontFamily="DM Sans, sans-serif">
         {t("binance.connect.mock.apiManagement")}
       </text>
-      <text x="180" y="110" fill={DIM} fontSize="10" fontFamily="DM Sans, sans-serif">
-        {t("binance.connect.mock.orders")}
+
+      <rect x="124" y="50" width="164" height="20" rx="4" fill={SURFACE} />
+      <text x="132" y="64" fill={DIM} fontSize="8" fontFamily="DM Sans, sans-serif">
+        {t("binance.connect.mock.apiKey")}
       </text>
-      <text x="180" y="126" fill={DIM} fontSize="10" fontFamily="DM Sans, sans-serif">
-        {t("binance.connect.mock.wallet")}
+      <text x="240" y="64" fill={DIM} fontSize="8" fontFamily="DM Sans, sans-serif">
+        {t("binance.connect.mock.created")}
       </text>
+      <rect x="132" y="82" width="90" height="7" rx="3" fill={BAR} opacity="0.5" />
+      <rect x="240" y="82" width="36" height="7" rx="3" fill={BAR} opacity="0.4" />
     </MockFrame>
   );
 }

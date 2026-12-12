@@ -57,31 +57,44 @@
       "subtitle": "Billetera reads your balances and movements with a read-only Binance key.",
       "stepsTitle": "Create a read-only key in Binance",
       "step1": {
-        "title": "Open your profile menu",
-        "body": "Log in to Binance and click your profile icon in the top-right corner."
+        "title": "Open the profile menu",
+        "body": "Click your profile icon in the top-right corner, then choose Account."
       },
       "step2": {
-        "title": "Go to API Management",
-        "body": "Choose API Management. On some accounts it's under Account."
+        "title": "Click API Management",
+        "body": "In the Account menu, click API Management."
       },
       "step3": {
         "title": "Create an API key",
-        "body": "Click Create API and choose System generated."
+        "body": "Click Create API in the top-right corner."
       },
       "step4": {
+        "title": "Choose System generated",
+        "body": "Choose System generated and continue."
+      },
+      "step5": {
         "title": "Turn on only reading",
         "body": "Under API restrictions, turn on Enable Reading and leave every other permission off."
       },
-      "step5": {
+      "step6": {
         "title": "Copy the key and secret",
         "body": "Copy the API Key and Secret Key, then paste them below. Binance shows the secret only once."
       },
       "openBinance": "Open Binance API Management",
       "mock": {
         "account": "Account",
-        "apiManagement": "API Management",
+        "dashboard": "Dashboard",
+        "assets": "Assets",
         "orders": "Orders",
-        "wallet": "Wallet",
+        "referral": "Referral",
+        "settings": "Settings",
+        "identification": "Identification",
+        "security": "Security",
+        "payment": "Payment",
+        "accountStatement": "Account Statement",
+        "apiManagement": "API Management",
+        "regularUser": "Regular User",
+        "verified": "Verified",
         "createApi": "Create API",
         "created": "Created",
         "apiKeyLabel": "API key label",

@@ -46,4 +46,9 @@ Phase 1 must leave `netlify.toml` in place. The first real check of the deploy j
 
 ## Implementation State
 
-Implemented on 2026-12-12, uncommitted. Filled in after the checks and the first deploy run.
+Implemented on 2026-12-12, phase 1 pushed as `000942f`.
+
+- VPS (done first, with the user's SSH): `/opt/billetera_frontend/releases/` created; an ed25519 deploy key generated, its private half stored as the `VPS_DEPLOY_KEY` GitHub secret and its public half in root's `authorized_keys` (tested from here); the vhost written to `sites-available`, symlinked, `nginx -t` passed, nginx reloaded without touching the other sites.
+- Checks: `pnpm verify` passes (578 tests, build); the first CI run after the push verified, built, and deployed — `Publish the release` green, and `/opt/billetera_frontend/current` on the VPS points at `releases/000942f36f3d`.
+- Pre-flight through the real nginx (before any DNS change, `--resolve` to the VPS): the page serves 200 over HTTPS with the existing certificate, `/movements` deep link serves the shell (SPA `try_files`), `manifest.webmanifest` is `application/manifest+json` with `no-cache`, `sw.js` is `no-cache`, and the bundle is 458 KB gzipped (the box's nginx had no gzip; the vhost adds it).
+- The user's steps remain: flip DNS (Namecheap A record `billetera` → `172.233.186.139`), verify the live site, delete the Netlify site. Phase 2 (remove `netlify.toml`) waits for their confirmation.

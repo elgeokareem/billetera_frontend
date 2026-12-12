@@ -1,6 +1,6 @@
 import { Button, Checkbox, Chip, Group, MultiSelect, SegmentedControl, SimpleGrid, Stack, TagsInput, Text } from "@mantine/core";
 import { DatePickerInput, type DatesRangeValue, type DateStringValue } from "@mantine/dates";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Category } from "../categories/types";
 import { KIND_KEYS } from "./labels";
@@ -64,11 +64,21 @@ export function MovementFilters({ search, onChange, categories, knownTags, now }
     }
   }
 
-  // A whole picked range reaches the URL, and a cleared picker removes it, like the All chip. Mantine's declared
-  // onChange type names strings, but the calendar emits Date objects at runtime, and new Date takes both, so the
-  // value is read without betting on either.
+  // The picker holds the URL's range plus its own in-progress pick, and the controlled value must echo the partial:
+  // since Mantine 9.9, use-dates-state resets its internal pick whenever the value it is given is empty or complete,
+  // so a value built from the URL alone (which only ever holds whole ranges) would wipe the first clicked day and no
+  // range could ever finish. A whole pick reaches the URL, and a cleared picker removes it, like the All chip.
+  const rangeKey = `${search.from ?? "none"}|${search.to ?? "none"}`;
+  const [syncedKey, setSyncedKey] = useState(rangeKey);
+  const [picked, setPicked] = useState<[Date | null, Date | null]>(() => pickerDays(search) ?? [null, null]);
+  if (syncedKey !== rangeKey) {
+    setSyncedKey(rangeKey);
+    setPicked(pickerDays({ from: search.from, to: search.to }) ?? [null, null]);
+  }
+
   function pickCustomRange(next: DatesRangeValue<DateStringValue>) {
     const [start, end] = next.map((day) => (day === null ? null : new Date(day))) as [Date | null, Date | null];
+    setPicked([start, end]);
     if (start !== null && end !== null) {
       onChange({ ...search, ...pickedRange(start, end) });
     } else if (start === null && end === null) {
@@ -215,13 +225,10 @@ export function MovementFilters({ search, onChange, categories, knownTags, now }
           </Group>
         </Chip.Group>
         <DatePickerInput
-          // Remounting on a range change shows the new days at once and drops the calendar's in-progress pick when
-          // the range came from elsewhere: a chip, a preset, the removable chips row.
-          key={`${search.from ?? "none"}|${search.to ?? "none"}`}
           type="range"
           allowSingleDateInRange
           clearable
-          value={pickerDays(search) ?? [null, null]}
+          value={picked}
           onChange={pickCustomRange}
           placeholder={t("movements.dates.custom")}
           aria-label={t("movements.dates.custom")}

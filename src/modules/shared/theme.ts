@@ -33,6 +33,9 @@ function chartTones(soft: string, deeper: string, pale: string, dark: MantineCol
   return [soft, deeper, pale, dark[7], dark[7], dark[7], dark[7], dark[7], dark[7], dark[7]];
 }
 
+// Each scheme is a concept, not a hue rotation: surfaces in one family, the accent chosen as a counterpoint with a
+// reason to pair (specs/2026-12-12-theme-schemes). Forest is the app's own identity and stays as it was.
+
 const FOREST_DARK: MantineColorsTuple = [
   "#EEF5F1",
   "#D5E3DC",
@@ -53,84 +56,88 @@ const FOREST: Scheme = {
   chart: chartTones("#8FC7A8", "#5C9C86", "#EEF5F1", FOREST_DARK),
 };
 
+// Ocean: the deep sea and its coral — cold abyssal petrol surfaces, a warm reef accent as the counterpoint.
 const OCEAN_DARK: MantineColorsTuple = [
-  "#EAF3FA",
-  "#CFE3F1",
-  "#ABC9E2",
-  "#7FA8D0",
-  "#3F6E9C",
-  "#27537C",
-  "#16344E",
-  "#102436",
-  "#0B1B29",
-  "#071320",
+  "#E6F2F2",
+  "#C3DBDE",
+  "#97BEC5",
+  "#63909B",
+  "#2A5560",
+  "#1A3B45",
+  "#0F2830",
+  "#0A1C22",
+  "#071519",
+  "#041014",
 ];
 
 const OCEAN: Scheme = {
   dark: OCEAN_DARK,
-  accent: "#6FC3FF",
-  ink: "#0A2233",
-  chart: chartTones("#8FB9D5", "#5C87A8", "#EAF2F8", OCEAN_DARK),
+  accent: "#FF8A64",
+  ink: "#331106",
+  chart: chartTones("#7FB6BF", "#4A7A85", "#DFEEF0", OCEAN_DARK),
 };
 
+// Grape: the wine cellar — warm aubergine and candlelit honey, an earthy wine rather than a saturated purple.
 const GRAPE_DARK: MantineColorsTuple = [
-  "#F3EFFA",
-  "#DFD4F1",
-  "#C0B0E4",
-  "#9B86CF",
-  "#5A4691",
-  "#3E2E70",
-  "#251C48",
-  "#191333",
-  "#120E25",
-  "#0B0817",
+  "#F5EDF0",
+  "#DECBD3",
+  "#BFA5B2",
+  "#99798C",
+  "#57324A",
+  "#3D2033",
+  "#251521",
+  "#1A0F17",
+  "#120A0F",
+  "#0B0609",
 ];
 
 const GRAPE: Scheme = {
   dark: GRAPE_DARK,
-  accent: "#C9A6FF",
-  ink: "#1E1033",
-  chart: chartTones("#B4A6D6", "#7E6CB0", "#F1EDF8", GRAPE_DARK),
+  accent: "#F2C052",
+  ink: "#2A1B06",
+  chart: chartTones("#C49AAE", "#8F6579", "#F2E4EA", GRAPE_DARK),
 };
 
+// Amber: fired clay and its cream glaze — terracotta surfaces with a deliberately pale accent, the boldest scheme.
 const AMBER_DARK: MantineColorsTuple = [
-  "#FBF3E6",
-  "#F2E3C9",
-  "#E4CDA5",
-  "#D0AE7D",
-  "#8A6A3D",
-  "#634929",
-  "#3D2D19",
-  "#2B1F12",
-  "#1D150C",
-  "#120C07",
+  "#FAF0E8",
+  "#EFDAC9",
+  "#DCBBA0",
+  "#C29272",
+  "#71462F",
+  "#523221",
+  "#312015",
+  "#22150E",
+  "#160E09",
+  "#0D0805",
 ];
 
 const AMBER: Scheme = {
   dark: AMBER_DARK,
-  accent: "#F5C86A",
-  ink: "#2A1E08",
-  chart: chartTones("#D8BC90", "#AC8A5B", "#FAF1E3", AMBER_DARK),
+  accent: "#F2E5C2",
+  ink: "#2B1C0C",
+  chart: chartTones("#D6A685", "#A2714F", "#F6E7D6", AMBER_DARK),
 };
 
+// Graphite: carbon and rose quartz — machined cool surfaces with a mineral accent, the only cool-family scheme.
 const GRAPHITE_DARK: MantineColorsTuple = [
-  "#F1F2F2",
-  "#DBDDDD",
-  "#C0C3C3",
-  "#9DA1A1",
-  "#555B5B",
-  "#3A3F3F",
-  "#242828",
-  "#191C1C",
-  "#121414",
-  "#0B0D0D",
+  "#EEF1F3",
+  "#D4DADE",
+  "#B3BCC2",
+  "#8C98A0",
+  "#454E55",
+  "#30383E",
+  "#1D2327",
+  "#14181B",
+  "#0D1012",
+  "#070A0B",
 ];
 
 const GRAPHITE: Scheme = {
   dark: GRAPHITE_DARK,
-  accent: "#F5B071",
-  ink: "#231604",
-  chart: chartTones("#A9B0B3", "#747C7F", "#F0F1F1", GRAPHITE_DARK),
+  accent: "#E88DA8",
+  ink: "#2A0F18",
+  chart: chartTones("#9FAAB4", "#6B7883", "#E7EBEF", GRAPHITE_DARK),
 };
 
 /** The app's schemes, in the order the Settings picker shows them. Forest is the default. */

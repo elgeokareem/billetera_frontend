@@ -11,6 +11,7 @@ import { syncCooldownStore } from "../binance/syncCooldown";
 import { getApiErrorKey } from "./api-errors";
 import type { Schemas } from "./api-types";
 import i18n from "./i18n";
+import { markSessionEnded } from "./sessionEnd";
 
 export const SESSION_PATH = "/binance/credentials";
 
@@ -76,6 +77,7 @@ export function useLogout() {
       // The next user on this browser starts without the previous user's countdown.
       syncCooldownStore.getState().reset();
       queryClient.clear();
+      markSessionEnded();
       navigate({ to: "/login" });
     },
     onError: (error) => {

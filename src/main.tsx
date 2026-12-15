@@ -10,6 +10,10 @@ import {
   FullPageLoader,
 } from "./modules/shared/components/PageStates";
 import { parseSearch, stringifySearch } from "./modules/shared/search-params";
+import {
+  connectSessionEndSync,
+  handleSessionEnded,
+} from "./modules/shared/sessionEnd";
 import "./app.css";
 
 // Import the generated route tree
@@ -39,6 +43,9 @@ const router = createRouter({
 });
 
 axiosInterceptorsAndConfig(router, queryClient);
+
+// A session that ends in another tab clears this tab's cache and shows the login page.
+connectSessionEndSync(window, () => handleSessionEnded(router, queryClient));
 
 // Register the router instance for type safety
 declare module "@tanstack/react-router" {

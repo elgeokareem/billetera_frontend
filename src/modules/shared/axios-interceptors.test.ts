@@ -2,9 +2,11 @@ import { QueryClient } from "@tanstack/react-query";
 import type { AnyRouter } from "@tanstack/react-router";
 import { AxiosError, AxiosHeaders } from "axios";
 import { toast } from "react-toastify";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { syncCooldownStore } from "../binance/syncCooldown";
 import { onResponseError } from "./axios-interceptors";
 import { SESSION_PATH, sessionQuery } from "./session";
+import { SESSION_ENDED_STORAGE_KEY } from "./sessionEnd";
 
 vi.mock("react-toastify", () => ({ toast: { info: vi.fn() } }));
 
@@ -46,11 +48,33 @@ function seededClient() {
   return queryClient;
 }
 
+/** An in-memory stand-in for the browser's localStorage. */
+function fakeLocalStorage() {
+  const map = new Map<string, string>();
+  return {
+    map,
+    storage: {
+      getItem: (key: string) => map.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        map.set(key, value);
+      },
+    },
+  };
+}
+
 let queryClient: QueryClient;
+let localStorage: ReturnType<typeof fakeLocalStorage>;
 
 beforeEach(() => {
   queryClient = seededClient();
+  localStorage = fakeLocalStorage();
+  vi.stubGlobal("localStorage", localStorage.storage);
+  syncCooldownStore.getState().reset();
   vi.clearAllMocks();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 function expectCacheCleared() {
@@ -66,8 +90,9 @@ function expectCacheKept() {
 }
 
 describe("onResponseError", () => {
-  it("clears the cache, toasts and redirects for a 401 away from the public pages", async () => {
+  it("clears the cache, resets the cooldown, toasts and redirects for a 401 away from the public pages", async () => {
     const { router, navigate } = fakeRouter("/dashboard");
+    syncCooldownStore.getState().start(60, Date.now());
     const error = responseError(401, "/movements");
 
     await expect(onResponseError(router, queryClient)(error)).rejects.toBe(
@@ -75,6 +100,8 @@ describe("onResponseError", () => {
     );
 
     expectCacheCleared();
+    expect(syncCooldownStore.getState().until).toBeNull();
+    expect(localStorage.map.get(SESSION_ENDED_STORAGE_KEY)).toBeTruthy();
     expect(toast.info).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith({
       to: "/login",
@@ -97,6 +124,7 @@ describe("onResponseError", () => {
 
   it("keeps the session check's cached null and clears the rest, without a toast or navigation", async () => {
     const { router, navigate } = fakeRouter("/dashboard");
+    syncCooldownStore.getState().start(60, Date.now());
     const error = responseError(401, SESSION_PATH);
 
     await expect(onResponseError(router, queryClient)(error)).rejects.toBe(
@@ -106,6 +134,22 @@ describe("onResponseError", () => {
     expect(queryClient.getQueryData(sessionQuery.queryKey)).toEqual(session);
     expect(queryClient.getQueryData(["movements", "list"])).toBeUndefined();
     expect(queryClient.getMutationCache().getAll()).toHaveLength(0);
+    expect(syncCooldownStore.getState().until).toBeNull();
+    expect(localStorage.map.get(SESSION_ENDED_STORAGE_KEY)).toBeTruthy();
+    expect(toast.info).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("does not broadcast a session end from the session check on a public page", async () => {
+    const { router, navigate } = fakeRouter("/login");
+    const error = responseError(401, SESSION_PATH);
+
+    await expect(onResponseError(router, queryClient)(error)).rejects.toBe(
+      error,
+    );
+
+    expect(queryClient.getQueryData(["movements", "list"])).toBeUndefined();
+    expect(localStorage.map.get(SESSION_ENDED_STORAGE_KEY)).toBeUndefined();
     expect(toast.info).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
   });
@@ -119,6 +163,7 @@ describe("onResponseError", () => {
     );
 
     expectCacheKept();
+    expect(localStorage.map.get(SESSION_ENDED_STORAGE_KEY)).toBeUndefined();
     expect(toast.info).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
   });

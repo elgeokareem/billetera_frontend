@@ -2,10 +2,11 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { AnyRouter } from "@tanstack/react-router";
 import axios from "axios";
 import { toast } from "react-toastify";
+import { syncCooldownStore } from "../binance/syncCooldown";
 import i18n from "./i18n";
 import { SESSION_PATH, sessionQuery } from "./session";
+import { isPublicPath, markSessionEnded } from "./sessionEnd";
 
-const PUBLIC_PATHS = ["/login", "/register"];
 const SESSION_EXPIRED_TOAST = "session-expired";
 
 /**
@@ -26,6 +27,7 @@ export function onResponseError(
     }
 
     const { url, method } = error.config ?? {};
+    const { pathname, href } = router.state.location;
 
     // A wrong password, not an ended session.
     if (method === "post" && url === "/auth/login") {
@@ -37,12 +39,18 @@ export function onResponseError(
         predicate: (query) => query.queryKey[0] !== sessionQuery.queryKey[0],
       });
       queryClient.getMutationCache().clear();
+      syncCooldownStore.getState().reset();
+      // A session check on a logged-out page (the login, register or landing page) must not tell other tabs to end.
+      if (!isPublicPath(pathname)) {
+        markSessionEnded();
+      }
       return Promise.reject(error);
     }
 
     queryClient.clear();
-    const { pathname, href } = router.state.location;
-    if (!PUBLIC_PATHS.includes(pathname)) {
+    syncCooldownStore.getState().reset();
+    if (!isPublicPath(pathname)) {
+      markSessionEnded();
       toast.info(i18n.t("auth.sessionExpired"), {
         toastId: SESSION_EXPIRED_TOAST,
       });

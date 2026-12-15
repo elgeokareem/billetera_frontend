@@ -63,6 +63,12 @@
 // one; PATCH /tags/:id renames and/or recolors it; DELETE /tags/:id removes it from every movement. The seed registers
 // every name its movements use with a deterministic color, plus one unused tag so the 0-count case shows.
 //
+// Budget. GET /budget returns the user's one budget, or 404 budget not found. PUT /budget replaces it whole: amount is
+// a decimal string above 0 with at most two decimals and ten digits before the point, cycle_days an integer 1 to 365,
+// and started_at an RFC 3339 time; a bad value is 400 with the backend's messages, in amount, cycle, start order. DELETE
+// /budget answers {"message":"budget removed"} or 404. Like the backend, the stored amount comes back in decimal's
+// canonical form ("200", not "200.00"), and a replacement keeps created_at while updated_at moves.
+//
 // Scenarios and problems, with POST /__fake/state (JSON body, any mix of these fields):
 //   {"reset": true}                 back to the start: no key, no sessions, the populated account, flags off
 //   {"account": "populated"}        rebuilds the account of test@example.com. One of:
@@ -124,6 +130,9 @@ const ACCOUNT_KINDS = ["populated", "all-labelled", "many-unlabelled", "quiet-mo
 const FLAG_BOOLEANS = ["failSync", "ipRestricted", "rejectKey", "reset", "syncInProgress", "unpriced", "moreCategories", "gapWindow"];
 const FLAG_FIELDS = [...FLAG_BOOLEANS, "delayMs", "account", "failRoute", "failStatus", "syncCooldown"];
 const FAIL_ROUTES = [
+  "GET /budget",
+  "PUT /budget",
+  "DELETE /budget",
   "GET /movements",
   "GET /movements/totals",
   "GET /movements/export",
@@ -633,6 +642,7 @@ function olderOn(now, monthsAgo, dayOfMonth) {
 
 function emptyAccount() {
   return {
+    budget: null,
     categories: [],
     movements: [],
     snapshots: [],
@@ -1430,8 +1440,8 @@ function describeState() {
       return [
         user.email,
         account
-          ? { movements: account.movements.length, categories: account.categories.length, snapshots: account.snapshots.length }
-          : { movements: 0, categories: 0, snapshots: 0 },
+          ? { movements: account.movements.length, categories: account.categories.length, snapshots: account.snapshots.length, budget: account.budget ? 1 : 0 }
+          : { movements: 0, categories: 0, snapshots: 0, budget: 0 },
       ];
     }),
   );
@@ -1662,6 +1672,92 @@ function deleteCredentials(req, reply) {
     return reply(404, { error: "credentials not found" });
   }
   return reply(204);
+}
+
+// The budget's JSON, with the amount in decimal's canonical form and the times in UTC, as the backend returns them.
+function budgetJson(budget) {
+  return {
+    amount: budget.amount,
+    cycle_days: budget.cycleDays,
+    started_at: rfc3339(budget.startedAt),
+    created_at: rfc3339(budget.createdAt),
+    updated_at: rfc3339(budget.updatedAt),
+  };
+}
+
+// The backend's amount rule: a decimal string above 0 with at most two decimals and ten digits before the point. Returns
+// the canonical decimal string (trailing zeros trimmed, as shopspring decimal prints it), or null for a bad value.
+const BUDGET_AMOUNT = /^(\d{1,10})(?:\.(\d{1,2}))?$/;
+
+function parseBudgetAmount(value) {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const match = BUDGET_AMOUNT.exec(value);
+  if (!match) {
+    return null;
+  }
+  const cents = BigInt(match[1]) * 100n + BigInt((match[2] ?? "").padEnd(2, "0"));
+  if (cents === 0n) {
+    return null;
+  }
+  const whole = cents / 100n;
+  const fraction = String(cents % 100n).padStart(2, "0").replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : String(whole);
+}
+
+function parseBudgetCycle(value) {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 365 ? value : null;
+}
+
+const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+
+function parseBudgetStart(value) {
+  if (typeof value !== "string" || !RFC3339.test(value)) {
+    return null;
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function getBudget(account, reply) {
+  return account.budget
+    ? reply(200, { budget: budgetJson(account.budget) })
+    : reply(404, { error: "budget not found" });
+}
+
+function putBudget(account, raw, reply) {
+  const body = parseObject(raw);
+  const amount = parseBudgetAmount(body?.amount);
+  if (amount === null) {
+    return reply(400, { error: "budget amount must be a positive decimal with at most two decimals" });
+  }
+  const cycleDays = parseBudgetCycle(body?.cycle_days);
+  if (cycleDays === null) {
+    return reply(400, { error: "budget cycle must be between 1 and 365 days" });
+  }
+  const startedAt = parseBudgetStart(body?.started_at);
+  if (startedAt === null) {
+    return reply(400, { error: "budget start must be a valid time" });
+  }
+  const now = new Date();
+  const previous = account.budget;
+  account.budget = {
+    amount,
+    cycleDays,
+    startedAt,
+    createdAt: previous ? previous.createdAt : now,
+    updatedAt: now,
+  };
+  return reply(200, { budget: budgetJson(account.budget) });
+}
+
+function deleteBudget(account, reply) {
+  if (!account.budget) {
+    return reply(404, { error: "budget not found" });
+  }
+  account.budget = null;
+  return reply(200, { message: "budget removed" });
 }
 
 // POST /binance/sync. The fake Binance holds the same balances every time, so a sync adds a snapshot of them, dated now.
@@ -3002,6 +3098,18 @@ async function handle(req, res) {
       default:
         break;
     }
+  }
+
+  if (pathname === "/budget") {
+    const userId = authenticate(req, reply);
+    if (userId === null) {
+      return;
+    }
+    const account = state.accounts.get(userId) ?? emptyAccount();
+    if (route === "GET /budget") return getBudget(account, reply);
+    if (route === "PUT /budget") return putBudget(account, raw, reply);
+    if (route === "DELETE /budget") return deleteBudget(account, reply);
+    return reply(404, { error: "not found" });
   }
 
   const isMovements = pathname === "/movements" || pathname.startsWith("/movements/");

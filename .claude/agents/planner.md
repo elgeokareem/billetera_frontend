@@ -18,6 +18,7 @@ The backend:
 - The API contract is in `../backend/README.md`, with details in `../backend/specs/*/SPEC.md`. Read it; don't invent endpoints or fields.
 - Frontend and API are on the same site. Auth is an httpOnly `access_token` cookie, so requests use `withCredentials` (already set in `src/modules/shared/axios-interceptors.ts`). Non-GET requests must come from an allowed origin.
 - Money and amounts are full-precision decimal strings. Never parse them to `number` for math; formatting and rounding are the frontend's job, for display only.
+- Backend checks always run `cd ../backend && make test` (formatting, vet, the OpenAPI check, the database suite and the seed check). A plan that touches the backend must put that command in its Checks section.
 
 How you work:
 - Read the existing code before you propose anything, and reuse what's there: file-based routes in `src/routes/`, feature code in `src/modules/<area>/`, shared helpers in `src/modules/shared/`.

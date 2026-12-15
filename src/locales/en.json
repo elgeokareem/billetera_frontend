@@ -180,7 +180,8 @@
     "saved": "Budget saved.",
     "removed": "Budget removed.",
     "amountInvalid": "Enter a positive amount with at most two decimals",
-    "cycleInvalid": "The cycle must be 1 to 365 days"
+    "cycleInvalid": "The cycle must be 1 to 365 days",
+    "startInvalid": "Enter a valid start date"
   },
   "dashboard": {
     "queue": {

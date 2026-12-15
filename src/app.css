@@ -97,9 +97,9 @@ a {
 }
 
 /* Dashboard. The left column is wider. Below 768px the sections form one column, in the order of the design: the label
-   queue, the balance, its chart over time, recent movements, spending, holdings. There the wrappers use display: contents,
-   so each section is an item of the column and the order rules apply. From 768px the chart moves to the left column, below
-   spending and holdings, once the label count says nothing is left to label (see DashboardPage). */
+   queue, the balance, its chart over time, recent movements, the budget, spending, holdings. There the wrappers use
+   display: contents, so each section is an item of the column and the order rules apply. From 768px the chart moves to
+   the left column, below spending and holdings, once the label count says nothing is left to label (see DashboardPage). */
 .dash {
   display: flex;
   flex-direction: column;

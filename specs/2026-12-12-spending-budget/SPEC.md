@@ -47,10 +47,10 @@ The backend SPEC (`../../backend/specs/2026-12-12-spending-budget/`) stores exac
 
 ## Acceptance criteria
 
-- With $200 / 14 days started 10 days ago and $50 spent in the cycle ($10 of it today): the card reads `$10 / $14.29` daily and `$150 / $200` cycle, with 5 days left (days 10–14 inclusive are left: days since cycle start count from 0).
+- With $200 / 14 days started 10 days ago and $50 spent in the cycle ($10 of it today): the card reads `$10 / $14.29` daily and `$150 / $200` cycle, with 4 days left (days 10–13 inclusive are left: days since cycle start count from 0).
 - Rent in a not-counting category never moves the numbers; a split portion in one doesn't either (`counted_only` handles both).
 - Planning saves a new budget and the card appears without a reload; editing replaces it; Remove clears it and the card disappears.
-- A start day in the future shows "Starts …" with the full cycle and no days left; a cycle rolls over on its boundary (started 30 days ago with a 14-day cycle → the cycle began 2 days ago, 13 days left).
+- A start day in the future shows "Starts …" with the full cycle and no days left; a cycle rolls over on its boundary (started 30 days ago with a 14-day cycle → the cycle began 2 days ago, 12 days left).
 - The suite passes with the pinned `America/Santiago` zone, including a case that crosses the 2026-09-06 DST midnight.
 - `pnpm verify` passes, `api:check` included, with the regenerated `api-schema.d.ts` committed.
 

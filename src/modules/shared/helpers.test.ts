@@ -232,6 +232,26 @@ describe("getApiErrorKey", () => {
     ).toBe("errors.syncInProgress");
   });
 
+  it("reads the budget errors", () => {
+    expect(
+      getApiErrorKey(
+        apiError(400, {
+          error: "budget amount must be a positive decimal with at most two decimals",
+        }),
+      ),
+    ).toBe("planning.amountInvalid");
+    expect(
+      getApiErrorKey(
+        apiError(400, { error: "budget cycle must be between 1 and 365 days" }),
+      ),
+    ).toBe("planning.cycleInvalid");
+    expect(
+      getApiErrorKey(
+        apiError(400, { error: "budget start must be a valid time" }),
+      ),
+    ).toBe("planning.startInvalid");
+  });
+
   it("reads the auth rate-limit and body-cap errors", () => {
     expect(
       getApiErrorKey(apiError(429, { message: "too many attempts" })),

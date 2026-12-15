@@ -180,7 +180,8 @@
     "saved": "Presupuesto guardado.",
     "removed": "Presupuesto quitado.",
     "amountInvalid": "Ingresa un monto positivo con a lo más dos decimales",
-    "cycleInvalid": "El ciclo debe ser de 1 a 365 días"
+    "cycleInvalid": "El ciclo debe ser de 1 a 365 días",
+    "startInvalid": "Ingresa una fecha de inicio válida"
   },
   "dashboard": {
     "queue": {

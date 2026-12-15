@@ -20,6 +20,18 @@ describe("cycleStart", () => {
     );
   });
 
+  it("rolls across the year boundary", () => {
+    expect(cycleStart(new Date(2026, 11, 20), 14, new Date(2027, 0, 5))).toEqual(
+      new Date(2027, 0, 3),
+    );
+  });
+
+  it("counts the leap day", () => {
+    expect(cycleStart(new Date(2028, 1, 20), 14, new Date(2028, 2, 5))).toEqual(
+      new Date(2028, 2, 5),
+    );
+  });
+
   it("keeps a future start as it is", () => {
     expect(cycleStart(new Date(2026, 11, 20), 14, new Date(2026, 11, 10))).toEqual(
       new Date(2026, 11, 20),
@@ -56,5 +68,10 @@ describe("daysLeftInCycle", () => {
   it("counts from the rolled boundary", () => {
     // 30 days into a 14-day cycle, the boundary was 2 days ago: 12 days are left.
     expect(daysLeftInCycle(new Date(2026, 11, 1), 14, new Date(2026, 11, 31))).toBe(12);
+  });
+
+  it("counts from the boundary after a year rollover", () => {
+    // Started Dec 20, the cycle rolled on Jan 3: 2 days in, 12 days are left.
+    expect(daysLeftInCycle(new Date(2026, 11, 20), 14, new Date(2027, 0, 5))).toBe(12);
   });
 });

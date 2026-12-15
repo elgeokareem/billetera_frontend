@@ -139,7 +139,7 @@ function BudgetForm({ budget }: { budget: Budget | null }) {
           {save.isError && <Alert color="red">{t(getApiErrorKey(save.error))}</Alert>}
           {remove.isError && <Alert color="red">{t(getApiErrorKey(remove.error))}</Alert>}
           <Group gap="sm">
-            <PrimaryButton type="submit" loading={save.isPending}>
+            <PrimaryButton type="submit" loading={save.isPending} disabled={remove.isPending}>
               {t("planning.save")}
             </PrimaryButton>
             {budget && (
@@ -147,6 +147,7 @@ function BudgetForm({ budget }: { budget: Budget | null }) {
                 variant="subtle"
                 color="red"
                 loading={remove.isPending}
+                disabled={save.isPending}
                 onClick={() =>
                   remove.mutate(undefined, {
                     onSuccess: () => toast.success(t("planning.removed")),

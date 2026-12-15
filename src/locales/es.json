@@ -556,6 +556,8 @@
     "invalidLogin": "Correo o nombre de usuario, o contraseña, incorrectos.",
     "alreadyRegistered": "Ese nombre de usuario ya tiene una cuenta.",
     "passwordTooLong": "Esa contraseña es demasiado larga.",
+    "tooManyAttempts": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+    "requestTooLarge": "Esa solicitud es demasiado grande. Inténtalo de nuevo.",
     "invalidKey": "La clave de API y el secreto deben tener cada uno de 16 a 128 letras y números. Cópialos de nuevo desde Binance.",
     "keyRejected": "Binance rechazó esta clave. Comprueba que la copiaste bien.",
     "keyNotReadOnly": "Esta clave puede hacer más que leer. Desactiva los permisos de trading, retiros y transferencias.",

@@ -1049,6 +1049,17 @@ export interface operations {
                     "application/json": components["schemas"]["shared.ErrorResponse"];
                 };
             };
+            /** @description Too many attempts */
+            429: {
+                headers: {
+                    /** @description Seconds until the next attempt */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.MessageErrorResponse"];
+                };
+            };
             /** @description Server error */
             500: {
                 headers: {
@@ -1144,6 +1155,17 @@ export interface operations {
             /** @description The username is already registered */
             409: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["shared.MessageErrorResponse"];
+                };
+            };
+            /** @description Too many attempts */
+            429: {
+                headers: {
+                    /** @description Seconds until the next attempt */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {

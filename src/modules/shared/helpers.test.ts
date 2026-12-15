@@ -232,6 +232,15 @@ describe("getApiErrorKey", () => {
     ).toBe("errors.syncInProgress");
   });
 
+  it("reads the auth rate-limit and body-cap errors", () => {
+    expect(
+      getApiErrorKey(apiError(429, { message: "too many attempts" })),
+    ).toBe("errors.tooManyAttempts");
+    expect(
+      getApiErrorKey(apiError(400, { message: "request body too large" })),
+    ).toBe("errors.requestTooLarge");
+  });
+
   it("falls back for unknown text", () => {
     expect(getApiErrorKey(apiError(500, { error: "boom" }))).toBe(
       "errors.generic",

@@ -5,6 +5,8 @@ const KNOWN_ERRORS: Record<string, string> = {
   "Invalid credentials": "errors.invalidLogin",
   "client already registered": "errors.alreadyRegistered",
   "Password must be at most 72 bytes": "errors.passwordTooLong",
+  "too many attempts": "errors.tooManyAttempts",
+  "request body too large": "errors.requestTooLarge",
   "invalid credentials": "errors.invalidKey",
   "binance rejected the key": "errors.keyRejected",
   "key is not read-only": "errors.keyNotReadOnly",

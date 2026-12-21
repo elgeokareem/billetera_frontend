@@ -79,6 +79,16 @@ function renderCard() {
   );
 }
 
+/** The left-hand amount element of a row and the row that holds it. */
+function leftAmount(text: string) {
+  const left = screen.getByText(text);
+  const row = left.parentElement;
+  if (!row) {
+    throw new Error(`No row for ${text}`);
+  }
+  return { left, row };
+}
+
 beforeEach(async () => {
   await i18n.changeLanguage("en");
   balancesStore.setState({ shown: true });
@@ -111,8 +121,14 @@ describe("BudgetCard", () => {
     renderCard();
 
     expect(screen.getByText("Budget")).toBeTruthy();
-    expect(screen.getByText("$10.00 / $14.29")).toBeTruthy();
-    expect(screen.getByText("$150.00 / $200.00")).toBeTruthy();
+    const daily = leftAmount("$10.00");
+    expect(daily.row.textContent).toBe("$10.00 / $14.29");
+    expect(daily.left.style.color).toBe("var(--mantine-color-yellow-text)");
+    expect(daily.row.style.color).toBe("");
+    const cycle = leftAmount("$150.00");
+    expect(cycle.row.textContent).toBe("$150.00 / $200.00");
+    expect(cycle.left.style.color).toBe("var(--mantine-color-green-text)");
+    expect(cycle.row.style.color).toBe("");
     expect(screen.getByText("4 days left")).toBeTruthy();
 
     const calls = vi.mocked(useMovementTotals).mock.calls;
@@ -148,6 +164,14 @@ describe("BudgetCard", () => {
     expect(container.textContent).toContain(MASK);
     expect(container.textContent).not.toContain("$10.00");
     expect(container.textContent).not.toContain("$150.00");
+    const colored = Array.from(container.querySelectorAll<HTMLElement>("span")).filter(
+      (span) => span.style.color !== "",
+    );
+    expect(colored.map((span) => span.style.color)).toEqual([
+      "var(--mantine-color-yellow-text)",
+      "var(--mantine-color-green-text)",
+    ]);
+    expect(colored.every((span) => span.textContent?.includes(MASK))).toBe(true);
   });
 
   it("shows the unpriced note when the cycle has unpriced rows", () => {
@@ -165,12 +189,31 @@ describe("BudgetCard", () => {
     renderCard();
 
     expect(screen.getByText("Starts Dec 20, 2026")).toBeTruthy();
-    expect(screen.getByText("$0.00 / $14.29")).toBeTruthy();
-    expect(screen.getByText("$200.00 / $200.00")).toBeTruthy();
+    const daily = leftAmount("$0.00");
+    expect(daily.row.textContent).toBe("$0.00 / $14.29");
+    expect(daily.left.style.color).toBe("var(--mantine-color-green-text)");
+    const cycle = leftAmount("$200.00");
+    expect(cycle.row.textContent).toBe("$200.00 / $200.00");
+    expect(cycle.left.style.color).toBe("var(--mantine-color-green-text)");
     expect(screen.queryByText(/days left/)).toBeNull();
     for (const call of vi.mocked(useMovementTotals).mock.calls) {
       expect(call[1]).toEqual({ enabled: false });
     }
+  });
+
+  it("colors over-budget rows red", () => {
+    vi.mocked(useBudget).mockReturnValue(budgetResult(budget()));
+    vi.mocked(useMovementTotals).mockImplementation((query) =>
+      query.from === CYCLE_FROM ? totalsResult("250") : totalsResult("20"),
+    );
+    renderCard();
+
+    const daily = leftAmount("$20.00");
+    expect(daily.row.textContent).toBe("$20.00 / $14.29");
+    expect(daily.left.style.color).toBe("var(--mantine-color-red-text)");
+    const cycle = leftAmount("-$50.00");
+    expect(cycle.row.textContent).toBe("-$50.00 / $200.00");
+    expect(cycle.left.style.color).toBe("var(--mantine-color-red-text)");
   });
 
   it("shows the budget error with a retry instead of disappearing", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetCardView } from "./budgetCard";
+import { budgetCardView, budgetTone } from "./budgetCard";
 
 describe("budgetCardView", () => {
   it("reports the error, so the card can show it and retry", () => {
@@ -23,5 +23,26 @@ describe("budgetCardView", () => {
       updated_at: "2026-12-01T03:00:00Z",
     };
     expect(budgetCardView({ data: budget, isError: false })).toBe("ready");
+  });
+});
+
+describe("budgetTone", () => {
+  it.each([
+    ["0", "200", "green"],
+    ["99.98", "200", "green"],
+    ["100", "200", "yellow"],
+    ["160", "200", "yellow"],
+    ["160.02", "200", "red"],
+    ["250", "200", "red"],
+  ] as const)("colors spent %s of limit %s as %s", (spent, limit, tone) => {
+    expect(budgetTone(spent, limit)).toBe(tone);
+  });
+
+  it("is green with nothing spent against a zero limit", () => {
+    expect(budgetTone("0", "0")).toBe("green");
+  });
+
+  it("is red with any spend against a zero limit", () => {
+    expect(budgetTone("0.01", "0")).toBe("red");
   });
 });

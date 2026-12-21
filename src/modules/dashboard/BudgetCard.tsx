@@ -9,8 +9,8 @@ import { useBudget } from "../planning/hooks";
 import { Sensitive } from "../shared/components/Sensitive";
 import { apiInstant } from "../shared/dateRange";
 import { formatDate, formatUsd } from "../shared/format";
-import { compare, percentOf } from "../shared/money";
-import { budgetCardView } from "./budgetCard";
+import { compare, diff, percentOf } from "../shared/money";
+import { budgetCardView, budgetTone } from "./budgetCard";
 import { SectionError, SectionSkeleton } from "./SectionStates";
 
 interface BudgetCardProps {
@@ -158,6 +158,8 @@ function BudgetFigures({
   const { t } = useTranslation();
   const dailyPercent = percentOf(spentToday, dailyAllowance);
   const cyclePercent = percentOf(remaining, total);
+  const dailyTone = budgetTone(spentToday, dailyAllowance);
+  const cycleTone = budgetTone(diff(total, remaining), total);
 
   return (
     <Stack gap="md">
@@ -167,7 +169,11 @@ function BudgetFigures({
             {t("dashboard.budget.daily")}
           </Text>
           <Text size="sm" fw={500} style={{ whiteSpace: "nowrap" }}>
-            <Sensitive>{formatUsd(spentToday)}</Sensitive> / <Sensitive>{formatUsd(dailyAllowance)}</Sensitive>
+            <Text component="span" inherit c={dailyTone}>
+              <Sensitive>{formatUsd(spentToday)}</Sensitive>
+            </Text>
+            {" / "}
+            <Sensitive>{formatUsd(dailyAllowance)}</Sensitive>
           </Text>
         </Group>
         <Progress
@@ -184,7 +190,11 @@ function BudgetFigures({
             {t("dashboard.budget.cycle")}
           </Text>
           <Text size="sm" fw={500} style={{ whiteSpace: "nowrap" }}>
-            <Sensitive>{formatUsd(remaining)}</Sensitive> / <Sensitive>{formatUsd(total)}</Sensitive>
+            <Text component="span" inherit c={cycleTone}>
+              <Sensitive>{formatUsd(remaining)}</Sensitive>
+            </Text>
+            {" / "}
+            <Sensitive>{formatUsd(total)}</Sensitive>
           </Text>
         </Group>
         <Progress
